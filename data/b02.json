@@ -1,0 +1,254 @@
+{
+  "id": "b02",
+  "num": "02",
+  "title": "电磁学",
+  "subtitle": "Electromagnetism · 从库仑到麦克斯韦",
+  "intro": "电磁学从一个很不起眼的实验开始：摩擦过的琥珀能吸起纸屑。库仑把这份力写成平方反比，高斯与泊松把它改写成场与势的语言，于是「超距作用」退场，空间里留下一张可以画出来的场图。导体与电介质教场如何与物质相处，稳恒电流把场和电路接上。奥斯特的指南针一偏，电与磁被绑在一起；法拉第用变化的磁通把磁变回电；麦克斯韦补上位移电流，四个方程把电、磁、光收进同一个框架，光速由真空的两个常数算出。坡印廷把能量与动量还给场本身，运动电荷的辐射则把经典电磁学推到边界：那里，场的量子化接手。",
+  "nodes": [
+    {
+      "name": "库仑定律与电场",
+      "alias": "Coulomb's Law、Electric Field",
+      "plain": "你把两个气球在头发上蹭几下，它们会互相推开；把其中一个翻个面，又吸在一起。同一套平方反比的力，只是符号不同。库仑用扭秤把这份力量出来：电荷之间的力与距离平方成反比。为了让「隔空施力」有个说法，法拉第引入力线，后人把它整理成电场——在每个点放一个试探电荷，看它受多大力，就在那点画一支箭头。电场是矢量场：两支箭头叠加时按平行四边形法则，而不是把大小简单相加。这也是为什么两个同号电荷中间的场会互相削弱，出现一个场强为零的鞍点。",
+      "math": "点电荷 $\\mathbf F_{12}=\\frac{1}{4\\pi\\epsilon_0}\\frac{q_1q_2}{r^2}\\hat{\\mathbf r}_{12}$，$\\epsilon_0$ 为真空介电常数。场强定义为 $\\mathbf E=\\mathbf F/q_0$，点电荷给出 $\\mathbf E=q\\hat{\\mathbf r}/(4\\pi\\epsilon_0r^2)$，多电荷按矢量叠加。适用于静止电荷与真空，且 $r$ 远大于电荷自身尺寸；运动电荷还要补上磁场。",
+      "formula": "$$\\mathbf F_{12}=\\frac{1}{4\\pi\\varepsilon_0}\\frac{q_1q_2}{r^2}\\hat{\\mathbf r}_{12},\\qquad \\mathbf E(\\mathbf r)=\\frac{1}{4\\pi\\varepsilon_0}\\sum_i q_i\\frac{\\mathbf r-\\mathbf r_i}{|\\mathbf r-\\mathbf r_i|^3}$$",
+      "how": "静电除尘、喷墨打印的偏转板、MEMS 静电驱动都直接用它算力；电场概念是高斯定理、电势与电路的入口。它也提醒「场」不只是数学方便：场携带能量与动量，这件事要到坡印廷矢量才完全显形。",
+      "sim": "efield",
+      "books": [
+        {
+          "id": "25d3dd6272",
+          "p": "第1章"
+        },
+        {
+          "id": "97c45c8758",
+          "p": "相关章节"
+        },
+        {
+          "id": "0a1854d0fe",
+          "p": "相关章节"
+        }
+      ]
+    },
+    {
+      "name": "高斯定理与电势",
+      "alias": "Gauss's Law、Electric Potential",
+      "plain": "把一个灯泡放进完全密封的铁盒，你把收音机贴着盒子，一点信号都没有；盒子上开个小孔，场线就漏出来。高斯定理说的是同一件事的静电版本：穿过任意闭合面的电通量，只由面内的电荷决定，外面的电荷无论多强都互相抵消掉了。正因为只认面内的源，对称的电荷分布才能几行字算出电场。电势的好处是把矢量问题变成标量问题：叠加时直接加数字，不必再画平行四边形。电场是电势的负梯度，等势面越密的地方场越强。",
+      "math": "$\\oint_S\\mathbf E\\cdot d\\mathbf A=Q_{\\rm in}/\\epsilon_0$，微分形式 $\\nabla\\cdot\\mathbf E=\\rho/\\epsilon_0$。静电场无旋，可写 $\\mathbf E=-\\nabla\\varphi$，点电荷电势 $\\varphi=q/(4\\pi\\epsilon_0r)$，多电荷直接标量相加。适用：真空静电，且需有对称性才便于求 $\\mathbf E$；时变场中电势还要加矢势。",
+      "formula": "$$\\oint_S\\mathbf E\\cdot d\\mathbf A=\\frac{Q_{\\rm in}}{\\varepsilon_0},\\qquad \\nabla\\cdot\\mathbf E=\\frac{\\rho}{\\varepsilon_0},\\qquad \\mathbf E=-\\nabla\\varphi$$",
+      "how": "电容计算、屏蔽腔设计、静电透镜都靠它；泊松方程 $\\nabla^2\\varphi=-\\rho/\\epsilon_0$ 是电磁场数值求解器的核心。高斯定理在引力里同构，把 $\\rho$ 换成质量密度就得到牛顿引力的场方程，这条线一直通到广义相对论。",
+      "sim": "efield",
+      "books": [
+        {
+          "id": "25d3dd6272",
+          "p": "第2章"
+        },
+        {
+          "id": "0a1854d0fe",
+          "p": "相关章节"
+        },
+        {
+          "id": "97c45c8758",
+          "p": "相关章节"
+        }
+      ]
+    },
+    {
+      "name": "导体与电介质",
+      "alias": "Conductors & Dielectrics",
+      "plain": "把一块金属放进电场，里面的自由电子像被风吹的沙子，瞬间重新排布，直到内部电场为零——导体是「场的橡皮擦」，电荷全挤到表面。电介质不一样，它的电荷被原子拴住，只能在原地被拉长成一个个小偶极子，像一片被压弯的小弹簧，把外场削弱一点，却不完全抹掉。导体表面的电荷分布很有讲究：尖锐处电荷密、场强高，所以避雷针要把电荷引到尖端放电；介质则会在界面处积累束缚电荷，让电场线在两种材料交界处折断。",
+      "math": "导体内部 $\\mathbf E=0$，电荷只能分布在表面，面电荷密度 $\\sigma=\\epsilon_0E_n$。介质极化强度 $\\mathbf P$，电位移 $\\mathbf D=\\epsilon_0\\mathbf E+\\mathbf P$，满足 $\\nabla\\cdot\\mathbf D=\\rho_f$；线性介质 $\\epsilon=\\epsilon_0(1+\\chi_e)$。边界条件 $E_{1t}=E_{2t}$、$D_{1n}-D_{2n}=\\sigma_f$，这是求解场分布的接口。",
+      "formula": "$$\\mathbf D=\\varepsilon_0\\mathbf E+\\mathbf P,\\qquad \\nabla\\cdot\\mathbf D=\\rho_f,\\qquad E_{1t}=E_{2t},\\quad D_{1n}-D_{2n}=\\sigma_f$$",
+      "how": "电容器的介质选型、电缆绝缘、MOS 栅氧的介电常数决定栅电容；边界条件是所有电磁数值方法（FDTD、有限元）的接口。往光学走，$n=\\sqrt{\\epsilon_r\\mu_r}$ 把介电常数变成折射率，这是透镜与光纤设计的起点。它还是静电放电防护与高压绝缘设计的依据。",
+      "books": [
+        {
+          "id": "25d3dd6272",
+          "p": "第2章"
+        },
+        {
+          "id": "97c45c8758",
+          "p": "相关章节"
+        },
+        {
+          "id": "23013f182a",
+          "p": "相关章节"
+        }
+      ]
+    },
+    {
+      "name": "稳恒电流与欧姆定律",
+      "alias": "Steady Current、Ohm's Law",
+      "plain": "你打开水龙头，水压推着水走；电路里也一样，电压推着电荷走，电阻是管子的窄处。但别被「电子跑得快」骗了：金属里电子的漂移速度只有每秒零点几毫米，真正快的是电场信号。欧姆定律说的正是这段缓慢的平均漂移与电场之间的线性关系。更准确地说，电场以接近光速把「开始流动」的指令传给整根导线，电子只是慢慢地跟着走。所以灯泡几乎一合闸就亮，不是电子从开关跑到了灯泡。电阻的来源也不是「管子窄」，而是电子与晶格碰撞、被缺陷和声子散射。",
+      "math": "微观欧姆定律 $\\mathbf J=\\sigma\\mathbf E$，积分形式 $I=U/R$，电阻 $R=\\rho L/A$；焦耳热 $P=I^2R$。Drude 模型给出 $\\sigma=ne^2\\tau/m$，$\\tau$ 是碰撞时间。稳恒时 $\\nabla\\cdot\\mathbf J=0$，电荷守恒写成 $\\partial_t\\rho+\\nabla\\cdot\\mathbf J=0$。适用：线性响应、低场、导体近似。",
+      "formula": "$$\\mathbf J=\\sigma\\mathbf E,\\qquad R=\\rho\\frac{L}{A},\\qquad P=I^2R=\\frac{U^2}{R}$$",
+      "how": "电路仿真里每个电阻都按这条式子建模，芯片互连的 IR drop 与电迁移也由它估算；电池内阻与热管理是同一本账。Drude 模型是凝聚态输运的起点，能带论与费米液体后来把它修正成依赖费米面的电导。",
+      "books": [
+        {
+          "id": "25d3dd6272",
+          "p": "第1章"
+        },
+        {
+          "id": "0a1854d0fe",
+          "p": "相关章节"
+        },
+        {
+          "id": "97c45c8758",
+          "p": "相关章节"
+        }
+      ]
+    },
+    {
+      "name": "磁场与毕奥-萨伐尔定律",
+      "alias": "Magnetic Field、Biot–Savart Law",
+      "plain": "你把一根导线接到电池上，旁边的指南针「啪」地转向；导线没动，空间里却多了一个看不见的环流——磁场。1820 年奥斯特的这一下，把电和磁第一次绑在一起。毕奥与萨伐尔随后把电流元的贡献写成平方反比：磁力线绕着电流闭合，永远不会像电场线那样从正电荷出发、到负电荷终止。磁力线没有起点也没有终点，这一点在方程里写成散度为零；因此你永远找不到一个孤立的「磁荷」，只能找到成对的磁偶极子。把导线弯成线圈，每圈的磁场在轴线上叠加，就得到螺线管内部近似均匀的磁场。",
+      "math": "电流元 $d\\mathbf B=\\frac{\\mu_0I}{4\\pi}\\frac{d\\boldsymbol\\ell\\times\\hat{\\mathbf r}}{r^2}$，$\\mu_0$ 为真空磁导率。散度 $\\nabla\\cdot\\mathbf B=0$ 说明无磁单极、磁力线闭合。洛伦兹力 $\\mathbf F=q\\mathbf v\\times\\mathbf B$ 与速度垂直，不做功，只改方向。适用：稳恒电流、真空、$v\\ll c$。",
+      "formula": "$$d\\mathbf B=\\frac{\\mu_0I}{4\\pi}\\frac{d\\boldsymbol\\ell\\times\\hat{\\mathbf r}}{r^2},\\qquad \\mathbf F=q\\,\\mathbf v\\times\\mathbf B,\\qquad \\nabla\\cdot\\mathbf B=0$$",
+      "how": "电机与变压器的磁路设计、MRI 主磁体、加速器的二极磁铁都靠它算场形。$\\nabla\\cdot\\mathbf B=0$ 决定磁力线闭合，也是数值求解要引入矢势 $\\mathbf A$ 的原因；洛伦兹力则是质谱仪与回旋加速器分离粒子的原理。",
+      "sim": "cyclotron",
+      "books": [
+        {
+          "id": "25d3dd6272",
+          "p": "第3章"
+        },
+        {
+          "id": "97c45c8758",
+          "p": "相关章节"
+        },
+        {
+          "id": "0a1854d0fe",
+          "p": "相关章节"
+        }
+      ]
+    },
+    {
+      "name": "安培环路定理与磁介质",
+      "alias": "Ampère's Law、Magnetic Media",
+      "plain": "把一根通电直导线穿过纸板，撒上铁屑，铁屑排成一圈一圈的同心圆。安培环路定理说的就是这张图：沿任意闭合回路走一圈，磁场的环流只由穿过回路的电流决定。若回路里塞进一块铁，铁里的小磁畴被磁场排列整齐，磁场被放大几十上百倍，这就是磁介质。磁介质的「放大」有上限：铁磁材料在强场下会饱和，磁畴全部转向同一方向后再加场也没用；撤去外场后它还会保留一部分磁性，这就是剩磁与矫顽力。这也是永磁体与磁带能存信息的原因。",
+      "math": "安培环路定理 $\\oint_L\\mathbf B\\cdot d\\boldsymbol\\ell=\\mu_0I_{\\rm in}$，微分形式 $\\nabla\\times\\mathbf B=\\mu_0\\mathbf J$。介质中引入 $\\mathbf H=\\mathbf B/\\mu_0-\\mathbf M$，则 $\\oint\\mathbf H\\cdot d\\boldsymbol\\ell=I_f$，线性介质 $\\mathbf B=\\mu\\mathbf H$。边界条件 $B_{1n}=B_{2n}$、$H_{1t}-H_{2t}=K_f$。",
+      "formula": "$$\\oint_L\\mathbf B\\cdot d\\boldsymbol\\ell=\\mu_0I_{\\rm in},\\qquad \\mathbf H=\\frac{\\mathbf B}{\\mu_0}-\\mathbf M,\\qquad B_{1n}=B_{2n},\\quad H_{1t}-H_{2t}=K_f$$",
+      "how": "螺线管、环磁芯、磁屏蔽（坡莫合金）的设计都靠它；变压器的磁滞损耗与饱和曲线是磁介质非线性的账。往凝聚态走，磁畴、畴壁与自旋波从这里接入，铁磁材料的矫顽力直接决定永磁电机能做到多小。",
+      "books": [
+        {
+          "id": "25d3dd6272",
+          "p": "第3章"
+        },
+        {
+          "id": "23013f182a",
+          "p": "相关章节"
+        },
+        {
+          "id": "97c45c8758",
+          "p": "相关章节"
+        }
+      ]
+    },
+    {
+      "name": "法拉第电磁感应",
+      "alias": "Faraday's Law、Electromagnetic Induction",
+      "plain": "你把一块磁铁快速塞进线圈，检流计指针猛地一摆；塞得越快，摆得越大；磁铁停住，指针回零。骑自行车时，车轮旁的发电机靠着轮胎转，灯就亮了——没有电池，只有「磁通量在变」。法拉第把这件事总结成一句话：变化的磁通会在回路里催生电动势；楞次定律负责给出方向：感应电流总要反抗那个变化。发电机与电动机其实是同一套装置的两面：让线圈在磁场里转，磁通变化就生出电；让电流穿过线圈，洛伦兹力就推着它转。",
+      "math": "法拉第定律 $\\mathcal E=-d\\Phi_B/dt$，磁通 $\\Phi_B=\\int_S\\mathbf B\\cdot d\\mathbf A$。动生电动势 $\\mathcal E=\\int(\\mathbf v\\times\\mathbf B)\\cdot d\\boldsymbol\\ell$，感生电场 $\\nabla\\times\\mathbf E=-\\partial\\mathbf B/\\partial t$。适用：回路可形变或场随时间变化，两种机制可叠加，负号来自楞次定律。",
+      "formula": "$$\\mathcal E=-\\frac{d\\Phi_B}{dt},\\qquad \\nabla\\times\\mathbf E=-\\frac{\\partial\\mathbf B}{\\partial t},\\qquad \\Phi_B=\\int_S\\mathbf B\\cdot d\\mathbf A$$",
+      "how": "变压器、无线充电、感应加热、磁悬浮列车都靠它工作；涡流制动与涡流损耗是同一枚硬币的两面，电机铁芯所以要叠片。感生电场是麦克斯韦方程组的第三块拼图，直接通向电磁波：没有它，就没有无线电。",
+      "books": [
+        {
+          "id": "25d3dd6272",
+          "p": "第1章"
+        },
+        {
+          "id": "0a1854d0fe",
+          "p": "相关章节"
+        },
+        {
+          "id": "97c45c8758",
+          "p": "相关章节"
+        }
+      ]
+    },
+    {
+      "name": "麦克斯韦方程组",
+      "alias": "Maxwell's Equations",
+      "plain": "想象一个正在充电的电容器，导线里有电流，可两块板之间什么也没流；安培环路定理在这里会自相矛盾。麦克斯韦补上一项「位移电流」，让磁场在真空中也能接着长出来——四个方程就此闭合。它把电、磁、光收进同一套语法：电荷生电场，变化的磁场生电场，电流与变化的电场生磁场，磁力线永远闭合。这四个方程还藏着一个预言：真空里也能有波，而且速度只由两个电磁常数决定。麦克斯韦当年算出这个速度，发现它与光速几乎一样，于是断定光就是电磁波。",
+      "math": "真空微分形式：$\\nabla\\cdot\\mathbf E=\\rho/\\epsilon_0$，$\\nabla\\cdot\\mathbf B=0$，$\\nabla\\times\\mathbf E=-\\partial_t\\mathbf B$，$\\nabla\\times\\mathbf B=\\mu_0\\mathbf J+\\mu_0\\epsilon_0\\partial_t\\mathbf E$。介质中把 $\\mathbf E,\\mathbf B$ 换成 $\\mathbf D,\\mathbf H$ 并计入自由电荷。适用：经典尺度，忽略量子涨落与强场非线性。",
+      "formula": "$$\\begin{aligned}\\nabla\\cdot\\mathbf E&=\\frac{\\rho}{\\varepsilon_0}, & \\nabla\\cdot\\mathbf B&=0,\\\\ \\nabla\\times\\mathbf E&=-\\frac{\\partial\\mathbf B}{\\partial t}, & \\nabla\\times\\mathbf B&=\\mu_0\\mathbf J+\\mu_0\\varepsilon_0\\frac{\\partial\\mathbf E}{\\partial t}\\end{aligned}$$",
+      "how": "天线、雷达、微波工程、EMC 仿真的出发点都是这四个方程；它们与相对论焊在一起——洛伦兹变换下形式不变，这正是爱因斯坦的线索。规范场论把它们当成原型：电磁场就是 $U(1)$ 规范场，弱电统一把它推广成 $SU(2)\\times U(1)$。",
+      "books": [
+        {
+          "id": "25d3dd6272",
+          "p": "第1章"
+        },
+        {
+          "id": "4a8c3579f9",
+          "p": "相关章节"
+        },
+        {
+          "id": "0a1854d0fe",
+          "p": "相关章节"
+        }
+      ]
+    },
+    {
+      "name": "电磁波与光速",
+      "alias": "Electromagnetic Waves、Speed of Light",
+      "plain": "把天线上的电荷来回推：推一下，电场变一下；变化的电场又生出磁场，磁场再变又生电场。这套「互相接力」不需要介质，真空里也能跑。麦克斯韦算出它的速度只由真空的两个常数决定，数值与当时测到的光速对得上，于是光被认成电磁波的一种。这个速度后来成了相对论的基石：无论你怎么追光，量到的都是同一个值。在介质里它会慢下来，折射率就是慢的倍数；进入水里，光速只剩真空的四分之三。这也是为什么水中的鱼看起来位置偏移。",
+      "math": "真空波动方程 $\\nabla^2\\mathbf E=\\mu_0\\epsilon_0\\partial_t^2\\mathbf E$，波速 $c=1/\\sqrt{\\mu_0\\epsilon_0}\\approx3\\times10^8\\,\\mathrm{m/s}$。平面波 $\\mathbf E=\\mathbf E_0e^{i(\\mathbf k\\cdot\\mathbf r-\\omega t)}$ 是横波，$\\mathbf E\\perp\\mathbf B\\perp\\mathbf k$，$|\\mathbf B|=|\\mathbf E|/c$。介质中 $v=c/n$，$n=\\sqrt{\\epsilon_r\\mu_r}$。 这个速度只由真空的电磁性质决定，与光源运动无关；介质中折射率把光速压低，色散又让不同频率的速度略有差别。麦克斯韦正是从这组常数算出光速，才断定光就是电磁波。",
+      "formula": "$$\\nabla^2\\mathbf E=\\mu_0\\varepsilon_0\\frac{\\partial^2\\mathbf E}{\\partial t^2},\\qquad c=\\frac{1}{\\sqrt{\\mu_0\\varepsilon_0}},\\qquad \\mathbf B=\\frac{1}{\\omega}\\,\\mathbf k\\times\\mathbf E$$",
+      "how": "天线设计、雷达与 5G 频段规划、光纤通信的时延都按它算；$c$ 是相对论两条公设之一，也是所有测距与授时的基准。它顺便解释为什么无线电能穿墙而可见光不能：频率不同，材料里的响应不同，折射率与吸收也就差别很大。",
+      "books": [
+        {
+          "id": "25d3dd6272",
+          "p": "第4章"
+        },
+        {
+          "id": "0a1854d0fe",
+          "p": "相关章节"
+        },
+        {
+          "id": "5a627a348e",
+          "p": "相关章节"
+        }
+      ]
+    },
+    {
+      "name": "坡印廷矢量与场动量",
+      "alias": "Poynting Vector、Field Momentum",
+      "plain": "阳光照到手上是暖的，这股暖意是场把能量从太阳「搬」过来的；同一束光还会给物体一个极小的压力，彗星的尾巴就是被这股压力吹歪的。坡印廷矢量把这笔能量流写成电场与磁场的叉乘：它指向能量流动的方向，大小是单位时间穿过单位面积的能量。场不只存能量，也存动量，这一点补上了牛顿第三定律在「场与电荷」之间的缺口。若把两个电荷的相互作用算细账，机械动量的变化与场动量的变化相加才守恒。",
+      "math": "坡印廷矢量 $\\mathbf S=\\mathbf E\\times\\mathbf B/\\mu_0$，单位 $\\mathrm{W/m^2}$；能量密度 $u=\\frac12(\\epsilon_0E^2+B^2/\\mu_0)$。连续性方程 $\\partial_tu+\\nabla\\cdot\\mathbf S=-\\mathbf J\\cdot\\mathbf E$ 说明场能的变化来自流入与对电荷做功。场动量密度 $\\mathbf g=\\epsilon_0\\mathbf E\\times\\mathbf B=\\mathbf S/c^2$。",
+      "formula": "$$\\mathbf S=\\frac{1}{\\mu_0}\\mathbf E\\times\\mathbf B,\\qquad \\frac{\\partial u}{\\partial t}+\\nabla\\cdot\\mathbf S=-\\mathbf J\\cdot\\mathbf E,\\qquad \\mathbf g=\\frac{\\mathbf S}{c^2}$$",
+      "how": "天线的近场与远场能量分配、激光光镊、太阳帆都靠它；两个电荷互相吸引时「动量去哪了」这个问题，答案就在场动量里。再往深走，$\\mathbf S/c^2$ 与能量密度一起组成四维能动量张量，这是相对论与场论的共同语言。",
+      "books": [
+        {
+          "id": "25d3dd6272",
+          "p": "第1章"
+        },
+        {
+          "id": "7f39c926c2",
+          "p": "相关章节"
+        },
+        {
+          "id": "0a1854d0fe",
+          "p": "相关章节"
+        }
+      ]
+    },
+    {
+      "name": "运动电荷的辐射",
+      "alias": "Radiation of Moving Charges、Larmor 公式",
+      "plain": "同步辐射光源里，电子被磁场拐弯，沿着切线甩出一束极亮的光，像洒水车转弯时水被甩出去。你甩一根绳子，手一抖，一个波包沿绳子跑掉；电荷也一样，你让它加速，它的电场线「折断」，断口以光速飞出去——这就是辐射。匀速运动的电荷不辐射，加速才辐射，这是它与机械波最不一样的地方。同步辐射的功率随电子能量的四次方增长，所以同样的磁场，把电子加速到更高能量，辐射损失会陡增；这也是为什么下一代环形对撞机要造得那么大——弯得越缓，辐射越少。",
+      "math": "非相对论 Larmor 公式 $P=q^2a^2/(6\\pi\\epsilon_0c^3)$，$a$ 为加速度大小。相对论推广 $P=\\frac{q^2\\gamma^6}{6\\pi\\epsilon_0c^3}[a^2-(\\mathbf v\\times\\mathbf a)^2/c^2]$，$\\gamma=1/\\sqrt{1-v^2/c^2}$。偶极辐射功率正比于 $\\omega^4p_0^2$，频率越高越容易辐射。",
+      "formula": "$$P=\\frac{q^2a^2}{6\\pi\\varepsilon_0c^3},\\qquad P=\\frac{q^2\\gamma^6}{6\\pi\\varepsilon_0c^3}\\left[a^2-\\frac{(\\mathbf v\\times\\mathbf a)^2}{c^2}\\right]$$",
+      "how": "同步辐射光源、自由电子激光、天线辐射（偶极近似）都用这套公式；轫致辐射是 X 射线管的原理。加速器的辐射损失随 $\\gamma^4$ 增长，这限制了环形对撞机的能量上限；等离子体与天体射电的辐射机制也在这里接上。",
+      "books": [
+        {
+          "id": "7f39c926c2",
+          "p": "相关章节"
+        },
+        {
+          "id": "25d3dd6272",
+          "p": "第5章"
+        },
+        {
+          "id": "0a1854d0fe",
+          "p": "相关章节"
+        }
+      ]
+    }
+  ]
+}
