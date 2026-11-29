@@ -32,7 +32,7 @@
       "alias": "Fine & Hyperfine Structure、21厘米线",
       "plain": "把钠的黄线放大，会发现它不是一条，而是两条：589.0 与 589.6 纳米。精细结构来自相对论修正和自旋—轨道耦合；再放大，超精细结构来自原子核自旋与电子自旋的相互作用。氢原子的 21 厘米线就是超精细跃迁，它是射电天文学最重要的谱线，用来追踪中性氢云。这些分裂小得可怜，却把量子数、自旋和 QED 修正都写进了波长。没有这些分裂，原子钟和磁共振都无从谈起。",
       "math": "精细结构能移 $\\Delta E_{\\rm fs}\\sim\\alpha^2E_n$，自旋轨道项正比于 $\\mathbf L\\cdot\\mathbf S$。超精细分裂 $\\Delta E_{\\rm hf}\\sim\\alpha^4(m_e/m_p)E_n$。总角动量 $\\mathbf J=\\mathbf L+\\mathbf S$，再耦合核自旋 $\\mathbf I$ 得 $\\mathbf F=\\mathbf J+\\mathbf I$；氢 21 厘米线频率约 $1420.4\\,\\mathrm{MHz}$。兰姆位移则来自 QED 的真空极化与自能，比精细结构还小。 精细结构的能级移动约 $10^{-4}\\,\\mathrm{eV}$，超精细约 $10^{-6}\\,\\mathrm{eV}$，所以它们对应更长的波长和更精密的测量。",
-      "formula": "$$\\Delta E_{\\rm fs}\\approx\\frac{\\alpha^2}{n^3}E_n\\left(\\frac{1}{j+1/2}-\\frac{3}{4n}\\right),\\qquad \\nu_{21}\\approx1420.405\\,\\mathrm{MHz}$$",
+      "formula": "$$\\Delta E_{\\rm fs}\\approx\\frac{\\alpha^2 E_n}{2n}\\left[\\frac{n}{j+1/2}-\\frac{3}{4}\\right],\\qquad \\nu_{21}\\approx1420.405\\,\\mathrm{MHz}$$",
       "how": "原子钟、磁共振、星际介质观测都靠这些分裂；超精细结构是铯钟、氢钟的工作频率，也是量子比特的候选能级。它还是检验 QED 的精密平台：兰姆位移就来自量子电动力学的真空极化与自能。射电望远镜用 21 厘米线测量银河系的旋转曲线。",
       "books": [
         {
@@ -139,8 +139,8 @@
       "name": "惯性约束聚变",
       "alias": "Inertial Confinement Fusion、ICF",
       "plain": "不用磁笼，改用激光从四面八方轰击一颗毫米级的燃料丸。表面被烧蚀，反冲把内层压向中心，密度和温度在瞬间冲高，热斑里发生聚变。2022 年美国国家点火装置首次实现「科学净能量增益」：聚变释放的能量超过打进去的激光能量。难点在对称性、瑞利—泰勒不稳定性和激光—等离子体耦合。它也是研究恒星内部与高压物态方程的实验室。ICF 的时间尺度是纳秒，空间尺度是微米，所以它更像一场精心编排的爆炸，而不是一个稳定的反应堆。",
-      "math": "劳森判据（D-T）$n\\tau_E\\ge\\frac{12k_BT}{E_{\\rm fus}}$，点火大致要求 $n\\tau_E T\\gtrsim3\\times10^{21}\\,\\mathrm{m^{-3}s\\,keV}$。增益 $Q=P_{\\rm fus}/P_{\\rm in}$。烧蚀压 $P_{\\rm abl}\\sim\\frac{2I}{c}$（量级），$I$ 是激光强度。内爆速度约 $400\\,\\mathrm{km/s}$，热斑温度约 $5\\,\\mathrm{keV}$；瑞利—泰勒不稳定性会把内爆的球对称破坏。 劳森判据把密度、温度和约束时间绑在一起；磁约束用长 $\\tau_E$ 换低密度，惯性约束用高密度换短 $\\tau_E$。",
-      "formula": "$$n\\tau_E\\ge\\frac{12k_BT}{E_{\\rm fus}},\\qquad Q=\\frac{P_{\\rm fus}}{P_{\\rm in}},\\qquad P_{\\rm abl}\\sim\\frac{2I}{c}$$",
+      "math": "劳森判据（D-T）$n\\tau_E\\ge\\frac{12k_BT}{E_{\\rm fus}\\langle\\sigma v\\rangle}$，点火大致要求 $n\\tau_E T\\gtrsim3\\times10^{21}\\,\\mathrm{m^{-3}s\\,keV}$。增益 $Q=P_{\\rm fus}/P_{\\rm in}$。烧蚀压 $P_{\\rm abl}\\sim\\frac{2I}{c}$（量级），$I$ 是激光强度。内爆速度约 $400\\,\\mathrm{km/s}$，热斑温度约 $5\\,\\mathrm{keV}$；瑞利—泰勒不稳定性会把内爆的球对称破坏。 劳森判据把密度、温度和约束时间绑在一起；磁约束用长 $\\tau_E$ 换低密度，惯性约束用高密度换短 $\\tau_E$。",
+      "formula": "$$n\\tau_E\\ge\\frac{12k_BT}{E_{\\rm fus}\\langle\\sigma v\\rangle},\\qquad Q=\\frac{P_{\\rm fus}}{P_{\\rm in}},\\qquad P_{\\rm abl}\\sim\\frac{2I}{c}$$",
       "how": "ICF 连接等离子体物理、流体不稳定性、激光技术；它也是研究高压物态方程和核合成的平台。磁约束与惯性约束是两条不同的聚变路线，前者追求稳态，后者追求瞬间高密度。美国 NIF 的科学净增益是激光能量与聚变能量之比，不等于电网净能量；工程化还需要更高的重复频率和靶丸成本。",
       "books": [
         {

@@ -1,16 +1,158 @@
 {
   "links": [
-    {"id": "L01", "title": "最小作用量原理", "en": "Principle of Least Action", "formula": "$$\\delta S=0,\\qquad S=\\int_{t_1}^{t_2}L(q,\\dot q,t)\\,dt$$", "text": "物理学的第一性原理：真实路径让作用量取驻值。牛顿力学、几何光学（费马原理）、量子力学的路径积分、广义相对论的测地线，都是这一句话的不同写法。它把「力」换成了「全局比较」，让约束和对称性自然进入方程。", "branches": ["b01", "b04", "b05", "b07", "b13"]},
-    {"id": "L02", "title": "对称性与守恒律", "en": "Noether's Theorem", "formula": "$$\\partial_\\mu j^\\mu=0,\\qquad j^\\mu=\\frac{\\partial L}{\\partial(\\partial_\\mu\\phi)}\\,\\delta\\phi-L\\,\\delta x^\\mu$$", "text": "每一个连续对称性对应一个守恒量：时间平移给能量，空间平移给动量，旋转给角动量，规范对称性给电荷。诺特定理把「为什么守恒」从经验提升为定理，也让物理学家用对称性反推相互作用的形式。", "branches": ["b01", "b05", "b07", "b08"]},
-    {"id": "L03", "title": "简谐近似与线性响应", "en": "Harmonic Approximation", "formula": "$$\\ddot x+\\omega^2x=0,\\qquad \\omega=\\sqrt{k/m}$$", "text": "任何稳定平衡点附近，势能都可以展开成二次型，于是几乎一切小振动都是简谐的：单摆、弹簧、LC 电路、晶格声子、腔场、甚至暴胀场的扰动。线性响应理论把「小扰动—大系统」的关系写成极化率与格林函数。", "branches": ["b01", "b02", "b04", "b05", "b08", "b11"]},
-    {"id": "L04", "title": "统计与系综", "en": "Ensembles & Partition Function", "formula": "$$Z=\\sum_i e^{-\\beta E_i},\\qquad F=-k_BT\\ln Z$$", "text": "当系统有 \\(10^{23}\\) 个自由度，逐个求解没有意义；统计物理只问「在给定温度下，各微观态出现的概率」。配分函数是母函数：自由能、内能、熵、压强全从它求导得到。凝聚态、宇宙学、机器学习里的玻尔兹曼机都在用同一套语言。", "branches": ["b03", "b08", "b10", "b12"]},
-    {"id": "L05", "title": "场的统一", "en": "Fields All the Way Down", "formula": "$$\\partial_\\mu F^{\\mu\\nu}=j^\\nu,\\qquad F_{\\mu\\nu}=\\partial_\\mu A_\\nu-\\partial_\\nu A_\\mu$$", "text": "从法拉第的力线到麦克斯韦方程组，再到量子场论，物理学家发现「粒子」只是场的激发。电磁场、弱核力、强核力都由规范场描述；引力则是时空度规的场。统一场论的努力，本质上是在问：这些场能不能是同一个东西的不同侧面。", "branches": ["b02", "b06", "b07"]},
-    {"id": "L06", "title": "波与干涉", "en": "Waves & Interference", "formula": "$$\\psi(x,t)=Ae^{i(kx-\\omega t)},\\qquad \\Delta\\phi=k\\Delta x$$", "text": "波是「相位」的语言。两列波相遇，相位差决定加强还是抵消；电子、光子、引力波都服从同一套干涉规律。双缝实验把「波」和「粒子」的紧张关系摆到台面上，而引力波探测本质上是一台巨大的迈克尔逊干涉仪。", "branches": ["b04", "b05", "b06", "b10", "b14"]},
-    {"id": "L07", "title": "标度与重整化", "en": "Scaling & Renormalization", "formula": "$$\\beta(g)=\\mu\\frac{\\partial g}{\\partial\\mu},\\qquad \\xi\\sim|T-T_c|^{-\\nu}$$", "text": "物理量随尺度变化的方式，往往比具体机制更重要。临界现象里的幂律、量子场论里的跑动耦合、复杂系统里的自相似，都是「标度」的不同表现。重整化群告诉我们：低能物理只记得少数几个参数，细节被平均掉了。", "branches": ["b03", "b07", "b12"]},
-    {"id": "L08", "title": "拓扑与不变量", "en": "Topology & Invariants", "formula": "$$C=\\frac{1}{2\\pi}\\int_{\\text{BZ}}F,\\qquad F=dA$$", "text": "有些性质不能连续改变：莫比乌斯带只有一面，量子霍尔电导只能取整数倍。拓扑不变量把「形状」变成可测量的物理量，解释了为什么拓扑绝缘体的边缘态如此稳健，也为拓扑量子计算提供了容错资源。", "branches": ["b08", "b13", "b14"]},
-    {"id": "L09", "title": "退相干与测量", "en": "Decoherence & Measurement", "formula": "$$\\rho_S\\to\\sum_i p_i|i\\rangle\\langle i|,\\qquad p_i=|c_i|^2$$", "text": "量子系统一旦与环境纠缠，相位信息就泄漏到环境里，叠加态看起来「塌缩」了。退相干解释了为什么宏观世界没有明显的量子叠加，也解释了量子计算机为什么必须隔离噪声。测量问题本身仍然是量子力学最深的裂缝。", "branches": ["b05", "b14"]},
-    {"id": "L10", "title": "几何与引力", "en": "Geometry as Gravity", "formula": "$$R_{\\mu\\nu}-\\tfrac12 Rg_{\\mu\\nu}=8\\pi G\\,T_{\\mu\\nu}$$", "text": "爱因斯坦方程说：物质告诉时空怎么弯，时空告诉物质怎么走。引力不再是力，而是度规的曲率。黑洞、引力波、宇宙膨胀都是这条方程的解。微分几何因此成为现代物理的核心语言。", "branches": ["b06", "b10", "b13"]},
-    {"id": "L11", "title": "计算与模拟", "en": "Computation & Simulation", "formula": "$$\\langle O\\rangle\\approx\\frac1N\\sum_{i=1}^N O(x_i),\\qquad x_i\\sim p(x)$$", "text": "当解析解不存在，物理学家用蒙特卡洛、分子动力学、密度泛函和张量网络把方程变成可执行的算法。今天的「计算物理」还包括用机器学习拟合势能面、用神经网络表示波函数——物理与算法在同一张桌子上工作。", "branches": ["b12", "b03", "b08", "b14"]},
-    {"id": "L12", "title": "有效理论与能量尺度", "en": "Effective Field Theory", "formula": "$$\\mathcal{L}_{\\rm eff}=\\sum_i\\frac{c_i}{\\Lambda^{d_i-4}}\\,\\mathcal{O}_i$$", "text": "没有哪个理论是「终极」的：每个理论都有自己的适用能标。低能物理只保留少数算符，高能细节被压进系数里。从流体力学到标准模型到引力，全都是有效理论；这也是为什么不同分支的公式会长得如此相似。", "branches": ["b07", "b08", "b10", "b12"]}
+    {
+      "id": "L01",
+      "title": "最小作用量原理",
+      "en": "Principle of Least Action",
+      "formula": "$$\\delta S=0,\\qquad S=\\int_{t_1}^{t_2}L(q,\\dot q,t)\\,dt$$",
+      "text": "物理学的第一性原理：真实路径让作用量取驻值。牛顿力学、几何光学（费马原理）、量子力学的路径积分、广义相对论的测地线，都是这一句话的不同写法。它把「力」换成了「全局比较」，让约束和对称性自然进入方程。",
+      "branches": [
+        "b01",
+        "b04",
+        "b05",
+        "b07",
+        "b13"
+      ]
+    },
+    {
+      "id": "L02",
+      "title": "对称性与守恒律",
+      "en": "Noether's Theorem",
+      "formula": "$$\\partial_\\mu j^\\mu=0,\\qquad j^\\mu=\\frac{\\partial L}{\\partial(\\partial_\\mu\\phi)}\\,\\delta\\phi-L\\,\\delta x^\\mu$$",
+      "text": "每一个连续对称性对应一个守恒量：时间平移给能量，空间平移给动量，旋转给角动量，规范对称性给电荷。诺特定理把「为什么守恒」从经验提升为定理，也让物理学家用对称性反推相互作用的形式。",
+      "branches": [
+        "b01",
+        "b05",
+        "b07",
+        "b08"
+      ]
+    },
+    {
+      "id": "L03",
+      "title": "简谐近似与线性响应",
+      "en": "Harmonic Approximation",
+      "formula": "$$\\ddot x+\\omega^2x=0,\\qquad \\omega=\\sqrt{k/m}$$",
+      "text": "任何稳定平衡点附近，势能都可以展开成二次型，于是几乎一切小振动都是简谐的：单摆、弹簧、LC 电路、晶格声子、腔场、甚至暴胀场的扰动。线性响应理论把「小扰动—大系统」的关系写成极化率与格林函数。",
+      "branches": [
+        "b01",
+        "b02",
+        "b04",
+        "b05",
+        "b08",
+        "b11"
+      ]
+    },
+    {
+      "id": "L04",
+      "title": "统计与系综",
+      "en": "Ensembles & Partition Function",
+      "formula": "$$Z=\\sum_i e^{-\\beta E_i},\\qquad F=-k_BT\\ln Z$$",
+      "text": "当系统有 \\(10^{23}\\) 个自由度，逐个求解没有意义；统计物理只问「在给定温度下，各微观态出现的概率」。配分函数是母函数：自由能、内能、熵、压强全从它求导得到。凝聚态、宇宙学、机器学习里的玻尔兹曼机都在用同一套语言。",
+      "branches": [
+        "b03",
+        "b08",
+        "b10",
+        "b12"
+      ]
+    },
+    {
+      "id": "L05",
+      "title": "场的统一",
+      "en": "Fields All the Way Down",
+      "formula": "$$\\partial_\\mu F^{\\mu\\nu}=j^\\nu,\\qquad F_{\\mu\\nu}=\\partial_\\mu A_\\nu-\\partial_\\nu A_\\mu$$",
+      "text": "从法拉第的力线到麦克斯韦方程组，再到量子场论，物理学家发现「粒子」只是场的激发。电磁场、弱核力、强核力都由规范场描述；引力则是时空度规的场。统一场论的努力，本质上是在问：这些场能不能是同一个东西的不同侧面。",
+      "branches": [
+        "b02",
+        "b06",
+        "b07"
+      ]
+    },
+    {
+      "id": "L06",
+      "title": "波与干涉",
+      "en": "Waves & Interference",
+      "formula": "$$\\psi(x,t)=Ae^{i(kx-\\omega t)},\\qquad \\Delta\\phi=k\\Delta x$$",
+      "text": "波是「相位」的语言。两列波相遇，相位差决定加强还是抵消；电子、光子、引力波都服从同一套干涉规律。双缝实验把「波」和「粒子」的紧张关系摆到台面上，而引力波探测本质上是一台巨大的迈克尔逊干涉仪。",
+      "branches": [
+        "b04",
+        "b05",
+        "b06",
+        "b10",
+        "b14"
+      ]
+    },
+    {
+      "id": "L07",
+      "title": "标度与重整化",
+      "en": "Scaling & Renormalization",
+      "formula": "$$\\beta(g)=\\mu\\frac{\\partial g}{\\partial\\mu},\\qquad \\xi\\sim|T-T_c|^{-\\nu}$$",
+      "text": "物理量随尺度变化的方式，往往比具体机制更重要。临界现象里的幂律、量子场论里的跑动耦合、复杂系统里的自相似，都是「标度」的不同表现。重整化群告诉我们：低能物理只记得少数几个参数，细节被平均掉了。",
+      "branches": [
+        "b03",
+        "b07",
+        "b12"
+      ]
+    },
+    {
+      "id": "L08",
+      "title": "拓扑与不变量",
+      "en": "Topology & Invariants",
+      "formula": "$$C=\\frac{1}{2\\pi}\\int_{\\text{BZ}}F,\\qquad F=dA$$",
+      "text": "有些性质不能连续改变：莫比乌斯带只有一面，量子霍尔电导只能取整数倍。拓扑不变量把「形状」变成可测量的物理量，解释了为什么拓扑绝缘体的边缘态如此稳健，也为拓扑量子计算提供了容错资源。",
+      "branches": [
+        "b08",
+        "b13",
+        "b14"
+      ]
+    },
+    {
+      "id": "L09",
+      "title": "退相干与测量",
+      "en": "Decoherence & Measurement",
+      "formula": "$$\\rho_S\\to\\sum_i p_i|i\\rangle\\langle i|,\\qquad p_i=|c_i|^2$$",
+      "text": "量子系统一旦与环境纠缠，相位信息就泄漏到环境里，叠加态看起来「塌缩」了。退相干解释了为什么宏观世界没有明显的量子叠加，也解释了量子计算机为什么必须隔离噪声。测量问题本身仍然是量子力学最深的裂缝。",
+      "branches": [
+        "b05",
+        "b14"
+      ]
+    },
+    {
+      "id": "L10",
+      "title": "几何与引力",
+      "en": "Geometry as Gravity",
+      "formula": "$$R_{\\mu\\nu}-\\tfrac12 Rg_{\\mu\\nu}=\\frac{8\\pi G}{c^4}\\,T_{\\mu\\nu}$$",
+      "text": "爱因斯坦方程说：物质告诉时空怎么弯，时空告诉物质怎么走。引力不再是力，而是度规的曲率。黑洞、引力波、宇宙膨胀都是这条方程的解。微分几何因此成为现代物理的核心语言。",
+      "branches": [
+        "b06",
+        "b10",
+        "b13"
+      ]
+    },
+    {
+      "id": "L11",
+      "title": "计算与模拟",
+      "en": "Computation & Simulation",
+      "formula": "$$\\langle O\\rangle\\approx\\frac1N\\sum_{i=1}^N O(x_i),\\qquad x_i\\sim p(x)$$",
+      "text": "当解析解不存在，物理学家用蒙特卡洛、分子动力学、密度泛函和张量网络把方程变成可执行的算法。今天的「计算物理」还包括用机器学习拟合势能面、用神经网络表示波函数——物理与算法在同一张桌子上工作。",
+      "branches": [
+        "b12",
+        "b03",
+        "b08",
+        "b14"
+      ]
+    },
+    {
+      "id": "L12",
+      "title": "有效理论与能量尺度",
+      "en": "Effective Field Theory",
+      "formula": "$$\\mathcal{L}_{\\rm eff}=\\sum_i\\frac{c_i}{\\Lambda^{d_i-4}}\\,\\mathcal{O}_i$$",
+      "text": "没有哪个理论是「终极」的：每个理论都有自己的适用能标。低能物理只保留少数算符，高能细节被压进系数里。从流体力学到标准模型到引力，全都是有效理论；这也是为什么不同分支的公式会长得如此相似。",
+      "branches": [
+        "b07",
+        "b08",
+        "b10",
+        "b12"
+      ]
+    }
   ]
 }

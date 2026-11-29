@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Build the Physics Atlas single-page site from data/*.json."""
-import json, os, html, re
+import json, os, html, re, hashlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data")
@@ -26,6 +26,7 @@ LINKS = load_json("links.json")["links"]
 QUIZ = load_json("quiz.json")["groups"]
 GLOSSARY = load_json("glossary.json")["terms"]
 SIMS = load_json("sims.json")["sims"]
+SIM_TITLE = {s["id"]: s["title"] for s in SIMS}
 BOOKS = load_json("books.json")["books"]
 BOOK_BY_ID = {b["id"]: b for b in BOOKS}
 BR_BY_ID = {b["id"]: b for b in BRANCHES}
@@ -44,15 +45,18 @@ def node_id(bi, ni):
 def tags_html(node):
     out = []
     if node.get("sim"):
-        out.append('<span class="simtag" data-sim="%s">▶ 可玩仿真</span>' % esc(node["sim"]))
+        sid = node["sim"]
+        out.append('<span class="simtag" data-sim="%s" role="button" tabindex="0" aria-label="跳到仿真：%s">▶ 可玩仿真</span>'
+                   % (esc(sid), esc(SIM_TITLE.get(sid, sid))))
     return "".join(out)
 
 def books_html(bs):
     out = []
     for b in bs:
         bid = b.get("id", "")
-        out.append('<span class="book"><span class="bt">%s</span><span class="bp">%s</span><span class="bid">%s</span></span>'
-                   % (esc(book_title(b)), esc(b.get("p", "")), esc(bid)))
+        out.append('<span class="book"><span class="bt">%s</span><span class="bp">%s</span>'
+                   '<button class="bid" type="button" data-copy="%s" title="复制 KB id">%s</button></span>'
+                   % (esc(book_title(b)), esc(b.get("p", "")), esc(bid), esc(bid)))
     return '<div class="books"><span class="blabel">本机藏书</span>%s</div>' % "".join(out)
 
 def node_card(bi, ni, node):
@@ -112,9 +116,8 @@ def branch_section(bi, br):
   </div>
   <p class="intro">%(intro)s</p>
   <div class="nodes">%(nodes)s</div>
-  %(essay)s
 </section>""" % dict(id=br["id"], num=br["num"], title=esc(br["title"]), sub=esc(br["subtitle"]),
-                    count=len(br["nodes"]), intro=esc(br["intro"]), nodes=nodes, essay=essay_html(br))
+                    count=len(br["nodes"]), intro=esc(br["intro"]), nodes=nodes)
 
 def hero_subtitle():
     s = META["subtitle"]
@@ -195,8 +198,8 @@ def branches_view():
     <header class="hero" style="padding-bottom:8px">
       <div class="kicker">十四分支 · 161 个知识点</div>
       <h1 style="font-size:clamp(30px,4vw,44px)">从一个画面走到一条方程</h1>
-      <p class="lede">每个知识点四层：先给直觉画面，再给数学表述和关键公式，然后说清它怎么用、和别的分支怎么接，最后指回本机书架。搜索框可以按关键词过滤全部节点。</p>
-      <div id="searchStatus"></div>
+      <p class="lede">每个知识点四层：先给直觉画面，再给数学表述和关键公式，然后说清它怎么用、和别的分支怎么接，最后指回本机书架。搜索框只过滤知识点卡片（标题、正文、公式与所引书目）；术语和深读请用对应页签。</p>
+      <div id="searchStatus" role="status" aria-live="polite"></div>
     </header>
     %s
   </div>
@@ -215,17 +218,19 @@ def deep_view():
   <div class="dmeta">%(chars)d 字</div>
 </a>""" % dict(id=br["id"], num=br["num"], title=esc(e["title"]), lede=esc(e["lede"]),
                chars=sum(len(p) for s in e["sections"] for p in s["p"])))
+    essays = "".join(essay_html(br) for br in BRANCHES)
     return """
 <div class="view" id="view-deep">
   <div class="wrap">
     <header class="hero" style="padding-bottom:8px">
-      <div class="kicker">十四篇深读 · 每篇约两千字</div>
+      <div class="kicker">十四篇深读 · 每篇 1100–3200 字</div>
       <h1 style="font-size:clamp(30px,4vw,44px)">把一条分支，从头读到尾</h1>
       <p class="lede">知识点卡片给的是「点」，深读给的是「线」：一个分支的来龙去脉、关键推导、实验证据和它跟别的分支怎么接。每篇都可以独立读，不需要先看完卡片。</p>
     </header>
     <div class="dcards">%s</div>
+    <div class="essays">%s</div>
   </div>
-</div>""" % "".join(cards)
+</div>""" % ("".join(cards), essays)
 
 def sims_view():
     secs = []
@@ -235,11 +240,11 @@ def sims_view():
   <div class="sim-head"><h3>%(title)s</h3><span class="sim-tag">%(tag)s</span><span class="sim-en">%(en)s</span></div>
   <p class="sim-desc">%(desc)s</p>
   <div class="sim-body">
-    <div class="cvwrap"><canvas id="cv-%(id)s" width="720" height="420"></canvas></div>
+    <div class="cvwrap"><canvas id="cv-%(id)s" width="720" height="420" role="img" aria-label="%(title)s 交互仿真画布">您的浏览器不支持 Canvas，请升级浏览器。</canvas><div class="cvhint">手机上可左右滑动查看完整画布</div></div>
     <div class="sim-side">
       <div class="ctrl-host" id="ctrl-%(id)s"></div>
-      <div class="sim-btns"><button class="sbtn" data-act="reset" data-sim="%(id)s">重置</button><button class="sbtn" data-act="pause" data-sim="%(id)s">暂停</button></div>
-      <div class="readout" id="out-%(id)s"></div>
+      <div class="sim-btns"><button class="sbtn" data-act="reset" data-sim="%(id)s" aria-label="重置%(title)s">重置</button><button class="sbtn" data-act="pause" data-sim="%(id)s" aria-label="暂停或继续%(title)s" aria-pressed="false">暂停</button></div>
+      <div class="readout" id="out-%(id)s" aria-live="polite"></div>
     </div>
   </div>
   <div class="sim-note">%(note)s<div class="sim-hint">%(hint)s</div></div>
@@ -333,8 +338,8 @@ def books_view():
     for key in sorted(groups, key=lambda k: (order.index(k) if k in order else 99, k)):
         rows = []
         for b in sorted(groups[key], key=lambda x: -(x.get("pages") or 0)):
-            rows.append("<tr><td class='t'>%s</td><td class='a'>%s</td><td class='p'>%d 页</td><td class='i'>%s</td></tr>"
-                        % (esc(b["short"]), esc(b.get("author", "")), b.get("pages") or 0, esc(b["id"])))
+            rows.append("<tr><td class='t'>%s</td><td class='a'>%s</td><td class='p'>%d 页</td><td class='i'><button class=\"bid\" type=\"button\" data-copy=\"%s\" title=\"复制 KB id\">%s</button></td></tr>"
+                        % (esc(b["short"]), esc(b.get("author", "")), b.get("pages") or 0, esc(b["id"]), esc(b["id"])))
         secs.append("""
 <div class="book-group"><h3>%s</h3>
 <table class="book-table"><thead><tr><th>书目</th><th>作者/编者</th><th>页数</th><th>KB id</th></tr></thead><tbody>%s</tbody></table>
@@ -345,11 +350,11 @@ def books_view():
     <header class="hero" style="padding-bottom:8px">
       <div class="kicker">本机书架</div>
       <h1 style="font-size:clamp(30px,4vw,44px)">%d 本书，按分支排好</h1>
-      <p class="lede">书目来自本机 <code>~/study-books</code> 备份卷：361 本物理书、146 本量子书、61 本物理数学书。知识点里的「本机藏书」只引用这张表里的书；KB id 是全文索引里的编号，方便回查原文。</p>
+      <p class="lede">从本机 <code>~/study-books</code> 备份卷的 361 本物理书、146 本量子书、61 本物理数学书中，挑出 %d 本与本站十四个分支直接相关的书。知识点里的「本机藏书」只引用这张表；KB id 是全文索引里的编号，点一下即可复制回查。</p>
     </header>
     %s
   </div>
-</div>""" % (len(BOOKS), "".join(secs))
+</div>""" % (len(BOOKS), len(BOOKS), "".join(secs))
 
 def sidebar():
     out = ['<div class="side-block"><div class="side-title">总览</div>'
@@ -368,10 +373,21 @@ def sidebar():
                '<a class="side-link" data-view="books" href="#books">本机书目</a></div>')
     return "".join(out)
 
+def mobile_toc():
+    links = "".join('<a class="side-link" href="#%s" data-goto="%s"><span class="sn">%s</span><span class="st">%s</span></a>'
+                    % (br["id"], br["id"], br["num"], esc(br["title"])) for br in BRANCHES)
+    return ('<button id="mobileToc" type="button" aria-label="打开分支目录" aria-expanded="false" aria-controls="tocDrawer">目录</button>'
+            '<div id="tocDrawer" class="toc-drawer" role="dialog" aria-modal="true" aria-label="十四个分支" aria-hidden="true">'
+            '<div class="toc-head"><span>十四个分支</span><button id="tocClose" type="button" aria-label="关闭目录">×</button></div>'
+            '<div class="toc-body">%s</div></div>'
+            '<div id="tocMask" class="toc-mask" aria-hidden="true"></div>') % links
+
 def build():
     css = open(os.path.join(SRC, "site.css"), encoding="utf-8").read()
     site_js = open(os.path.join(SRC, "site.js"), encoding="utf-8").read()
     sims_js = open(os.path.join(SRC, "sims.js"), encoding="utf-8").read()
+    site_v = hashlib.md5(site_js.encode("utf-8")).hexdigest()[:8]
+    sims_v = hashlib.md5(sims_js.encode("utf-8")).hexdigest()[:8]
     html_out = """<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -388,22 +404,24 @@ def build():
 </head>
 <body>
 <a class="skip" href="#view-top">跳到正文</a>
+<div id="boot" role="status"><b>物理学地图</b><span>正在装载 161 个知识点与 14 篇深读…</span></div>
 <div class="progress" id="progress"></div>
 <header class="topbar">
   <div class="brand">物理<em>地图</em></div>
-  <nav class="tabs">
-    <button class="tab on" data-view="top">总览</button>
-    <button class="tab" data-view="branches">分支</button>
-    <button class="tab" data-view="deep">深读</button>
-    <button class="tab" data-view="sims">仿真</button>
-    <button class="tab" data-view="links">联系</button>
-    <button class="tab" data-view="quiz">自测</button>
-    <button class="tab" data-view="glossary">术语</button>
-    <button class="tab" data-view="books">书目</button>
+  <nav class="tabs" role="tablist" aria-label="站点视图">
+    <button class="tab on" role="tab" aria-selected="true" aria-controls="view-top" data-view="top">总览</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-branches" data-view="branches">分支</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-deep" data-view="deep">深读</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-sims" data-view="sims">仿真</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-links" data-view="links">联系</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-quiz" data-view="quiz">自测</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-glossary" data-view="glossary">术语</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-books" data-view="books">书目</button>
   </nav>
-  <div class="searchbox"><input id="search" type="search" placeholder="搜索 161 个知识点…" autocomplete="off"></div>
+  <div class="searchbox"><input id="search" type="search" placeholder="搜索 161 个知识点…" aria-label="搜索知识点" autocomplete="off"><button id="searchClear" type="button" aria-label="清除搜索" title="清除搜索">×</button></div>
 </header>
 <aside class="sidebar">%(sidebar)s</aside>
+%(mobiletoc)s
 <main>
 %(overview)s
 %(branches)s
@@ -414,16 +432,16 @@ def build():
 %(glossary)s
 %(books)s
 </main>
-<footer><div class="wrap"><b>%(title)s</b> · 14 个分支 / 161 个知识点 / 10 个仿真 · 书目来自本机 study-books 备份卷 · 张建邦 2026</div></footer>
-<script src="assets/katex/katex.min.js"></script>
-<script src="assets/katex/contrib/auto-render.min.js"></script>
-<script>%(site_js)s</script>
-<script>%(sims_js)s</script>
+<footer><div class="wrap"><b>%(title)s</b> · 14 个分支 / 161 个知识点 / 10 个仿真 · 82 本精选书目来自本机 study-books 备份卷 · 张建邦 2026</div></footer>
+<script src="assets/katex/katex.min.js" defer></script>
+<script src="assets/katex/contrib/auto-render.min.js" defer></script>
+<script src="src/site.js?v=%(sitev)s" defer></script>
+<script src="src/sims.js?v=%(simsv)s" defer></script>
 </body>
 </html>""" % dict(title=esc(META["title"]), subtitle=esc(META["subtitle"]), lede=esc(META["lede"]),
                    author=esc(META["author"]), css=css, sidebar=sidebar(), overview=overview(),
                    branches=branches_view(), deep=deep_view(), sims=sims_view(), links=links_view(), quiz=quiz_view(),
-                   glossary=glossary_view(), books=books_view(), site_js=site_js, sims_js=sims_js)
+                   glossary=glossary_view(), books=books_view(), sitev=site_v, simsv=sims_v, mobiletoc=mobile_toc())
     out = os.path.join(ROOT, "index.html")
     with open(out, "w", encoding="utf-8") as f:
         f.write(html_out)

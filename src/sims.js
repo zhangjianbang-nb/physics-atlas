@@ -21,9 +21,10 @@
     for (var x = 0; x < W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
     for (var y = 0; y < H; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
   }
+  var TEXT_SCALE = 1.45;
   function text(ctx, s, x, y, size, color, align) {
     ctx.fillStyle = color || C.muted;
-    ctx.font = (size || 11) + 'px "SF Mono", ui-monospace, Menlo, monospace';
+    ctx.font = Math.round((size || 11) * TEXT_SCALE) + 'px "SF Mono", ui-monospace, Menlo, monospace';
     ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(s, x, y);
   }
@@ -44,7 +45,8 @@
     ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
   }
 
-  /* slider: returns {get, set, input} */
+  var uid = 0;
+  /* slider: returns {get, set, reset, input} */
   function slider(host, label, min, max, step, value, unit, oninput) {
     var wrap = document.createElement('div'); wrap.className = 'ctrl';
     var lab = document.createElement('label');
@@ -52,11 +54,21 @@
     var b = document.createElement('b');
     var inp = document.createElement('input');
     inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = value;
+    inp.id = 'sl-' + (++uid); lab.setAttribute('for', inp.id);
+    inp.setAttribute('aria-label', label);
     lab.appendChild(s1); lab.appendChild(b); wrap.appendChild(lab); wrap.appendChild(inp); host.appendChild(wrap);
-    function show() { b.textContent = fmt(parseFloat(inp.value), step < 0.01 ? 2 : (step < 0.1 ? 2 : (step < 1 ? 1 : 0))) + (unit ? ' ' + unit : ''); }
+    function show() {
+      b.textContent = fmt(parseFloat(inp.value), step < 0.01 ? 2 : (step < 0.1 ? 2 : (step < 1 ? 1 : 0))) + (unit ? ' ' + unit : '');
+      inp.setAttribute('aria-valuetext', b.textContent);
+    }
     show();
     inp.addEventListener('input', function () { show(); if (oninput) oninput(parseFloat(inp.value)); });
-    return { get: function () { return parseFloat(inp.value); }, set: function (v) { inp.value = v; show(); }, input: inp, label: b };
+    return {
+      get: function () { return parseFloat(inp.value); },
+      set: function (v) { inp.value = v; show(); },
+      reset: function () { inp.value = value; show(); },
+      input: inp, label: b
+    };
   }
 
   /* toggle: two-state button */
@@ -65,14 +77,28 @@
     var lab = document.createElement('label');
     var s1 = document.createElement('span'); s1.textContent = label;
     var b = document.createElement('b'); b.textContent = values[initial];
+    var first = initial;
     lab.appendChild(s1); lab.appendChild(b); wrap.appendChild(lab); host.appendChild(wrap);
     var btn = document.createElement('button'); btn.className = 'sbtn'; btn.textContent = '切换';
-    btn.style.width = '100%';
+    btn.id = 'tg-' + (++uid); btn.style.width = '100%';
+    btn.setAttribute('aria-label', label + '：' + values[initial]);
+    lab.setAttribute('for', btn.id);
     btn.addEventListener('click', function () {
-      initial = (initial + 1) % values.length; b.textContent = values[initial]; onchange(initial);
+      initial = (initial + 1) % values.length; b.textContent = values[initial];
+      btn.setAttribute('aria-label', label + '：' + values[initial]);
+      btn.setAttribute('aria-pressed', initial ? 'true' : 'false');
+      onchange(initial);
     });
     wrap.appendChild(btn); host.appendChild(wrap);
-    return { get: function () { return initial; }, set: function (i) { initial = i; b.textContent = values[i]; } };
+    return {
+      get: function () { return initial; },
+      set: function (i) {
+        initial = i; b.textContent = values[i];
+        btn.setAttribute('aria-label', label + '：' + values[i]);
+        btn.setAttribute('aria-pressed', i ? 'true' : 'false');
+      },
+      reset: function () { initial = first; b.textContent = values[first]; btn.setAttribute('aria-pressed', first ? 'true' : 'false'); }
+    };
   }
 
   function readout(host, html) { host.innerHTML = html; }
@@ -84,6 +110,7 @@
 
   function register(id, def) {
     def.paused = false;
+    def.autoPaused = false;
     def.id = id;
     reg[id] = def; order.push(id);
   }
@@ -96,13 +123,19 @@
     var st = { th: 0.65, w: 0, t: 0, trail: [], maxTh: 0, maxTimer: 0 };
     var P = { L: 1.0, g: 9.8, damp: 0.06, amp: 0.0, ratio: 1.0 };
     var T0 = 2 * Math.PI / Math.sqrt(P.g / P.L);
-    var slL = slider(ctrl, '摆长 L', 0.3, 2.0, 0.05, P.L, 'm', function (v) { P.L = v; T0 = 2 * Math.PI / Math.sqrt(P.g / P.L); reset(); });
-    var slG = slider(ctrl, '重力 g', 1.6, 25, 0.2, P.g, 'm/s²', function (v) { P.g = v; T0 = 2 * Math.PI / Math.sqrt(P.g / P.L); reset(); });
-    var slD = slider(ctrl, '阻尼', 0, 0.6, 0.01, P.damp, '', function (v) { P.damp = v; reset(); });
-    var slA = slider(ctrl, '驱动力', 0, 3.0, 0.05, P.amp, 'rad/s²', function (v) { P.amp = v; reset(); });
-    var slR = slider(ctrl, '驱动频率 / 固有频率', 0.2, 2.2, 0.02, P.ratio, '', function (v) { P.ratio = v; reset(); });
+    var slL = slider(ctrl, '摆长 L', 0.3, 2.0, 0.05, P.L, 'm', function (v) { P.L = v; T0 = 2 * Math.PI / Math.sqrt(P.g / P.L); resetState(); });
+    var slG = slider(ctrl, '重力 g', 1.6, 25, 0.2, P.g, 'm/s²', function (v) { P.g = v; T0 = 2 * Math.PI / Math.sqrt(P.g / P.L); resetState(); });
+    var slD = slider(ctrl, '阻尼', 0, 0.6, 0.01, P.damp, '', function (v) { P.damp = v; resetState(); });
+    var slA = slider(ctrl, '驱动力', 0, 3.0, 0.05, P.amp, 'rad/s²', function (v) { P.amp = v; resetState(); });
+    var slR = slider(ctrl, '驱动频率 / 固有频率', 0.2, 2.2, 0.02, P.ratio, '', function (v) { P.ratio = v; resetState(); });
 
-    function reset() { st.th = 0.65; st.w = 0; st.t = 0; st.trail = []; st.maxTh = 0; st.maxTimer = 0; }
+    function resetState() { st.th = 0.65; st.w = 0; st.t = 0; st.trail = []; st.maxTh = 0; st.maxTimer = 0; }
+    function reset() {
+      P.L = 1.0; P.g = 9.8; P.damp = 0.06; P.amp = 0; P.ratio = 1.0;
+      slL.reset(); slG.reset(); slD.reset(); slA.reset(); slR.reset();
+      T0 = 2 * Math.PI / Math.sqrt(P.g / P.L);
+      resetState();
+    }
 
     function tick(dt) {
       var w0 = Math.sqrt(P.g / P.L), wd = P.ratio * w0;
@@ -226,7 +259,13 @@
         ['屏上条纹数（±1 cm）', fmt(20 / (dyM * 1e3), 1)]
       ]);
     }
-    return { tick: tick, reset: function () { t = 0; } };
+    function resetState() { t = 0; }
+    function reset() {
+      P.lam = 550; P.d = 0.8; P.L = 1.2;
+      slLam.reset(); slD.reset(); slL.reset();
+      resetState();
+    }
+    return { tick: tick, reset: reset };
   }
 
   /* ------------------------------------------------------------------ */
@@ -236,14 +275,26 @@
     var ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     var GM = 1.0, P = { r0: 1.2, vf: 1.0 };
     var st = {};
-    function reset() {
+    function resetState() {
       st.x = P.r0; st.y = 0; st.vx = 0; st.vy = P.vf * Math.sqrt(GM / P.r0);
-      st.trail = []; st.t = 0;
+      st.trail = []; st.t = 0; st.escaped = false;
     }
-    var slR = slider(ctrl, '初始半径 r₀', 0.7, 2.6, 0.05, P.r0, '', function (v) { P.r0 = v; reset(); });
-    var slV = slider(ctrl, '横向速度 / 圆轨道速度', 0.55, 1.65, 0.01, P.vf, '', function (v) { P.vf = v; reset(); });
-    reset();
+    function reset() {
+      P.r0 = 1.2; P.vf = 1.0;
+      slR.reset(); slV.reset();
+      resetState();
+    }
+    var slR = slider(ctrl, '初始半径 r₀', 0.7, 2.6, 0.05, P.r0, '', function (v) { P.r0 = v; resetState(); });
+    var slV = slider(ctrl, '横向速度 / 圆轨道速度', 0.55, 1.65, 0.01, P.vf, '', function (v) { P.vf = v; resetState(); });
+    resetState();
     function tick(dt) {
+      if (st.escaped) {
+        bg(ctx, W, H);
+        dot(ctx, W / 2, H / 2, 8, '#c9a227');
+        text(ctx, '已逃逸 · 点击「重置」回到轨道', W / 2, H / 2 - 42, 13, C.copper, 'center');
+        out(outEl, [['轨道类型', '双曲线（已逃逸）'], ['提示', '速度超过逃逸速度，粒子不再回来']]);
+        return;
+      }
       var n = 6, h = Math.min(dt, 0.035) / n;
       for (var i = 0; i < n; i++) {
         var r2 = st.x * st.x + st.y * st.y, r = Math.sqrt(r2);
@@ -252,6 +303,8 @@
         st.x += h * st.vx; st.y += h * st.vy;
       }
       st.t += dt;
+      var rNow = Math.hypot(st.x, st.y);
+      if (rNow > 4.2) { st.escaped = true; return; }
       var sc = 92;
       var px = W / 2 + st.x * sc, py = H / 2 - st.y * sc;
       st.trail.push([px, py]); if (st.trail.length > 1500) st.trail.shift();
@@ -301,16 +354,19 @@
     var tog = toggle(ctrl, '布局', ['一正一负', '两个正电荷'], 0, function (i) {
       charges[1].q = i ? 1 : -1; sl2.set(charges[1].q); dirty = true;
     });
-    cv.addEventListener('mousedown', function (e) {
+    cv.style.touchAction = 'none';
+    cv.addEventListener('pointerdown', function (e) {
       var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
-      for (var i = 0; i < charges.length; i++) if (Math.hypot(x - charges[i].x, y - charges[i].y) < 20) { drag = i; break; }
+      for (var i = 0; i < charges.length; i++) if (Math.hypot(x - charges[i].x, y - charges[i].y) < 24) { drag = i; break; }
+      if (drag >= 0) cv.setPointerCapture(e.pointerId);
     });
-    window.addEventListener('mousemove', function (e) {
+    window.addEventListener('pointermove', function (e) {
       if (drag < 0) return;
       var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
       charges[drag].x = clamp(x, 30, W - 30); charges[drag].y = clamp(y, 30, H - 30); dirty = true;
     });
-    window.addEventListener('mouseup', function () { drag = -1; });
+    window.addEventListener('pointerup', function () { drag = -1; });
+    window.addEventListener('pointercancel', function () { drag = -1; });
     function field(x, y) {
       var ex = 0, ey = 0;
       for (var i = 0; i < charges.length; i++) {
@@ -390,7 +446,7 @@
       return best === null ? '—' : ('x ≈ ' + Math.round(best) + ' px');
     }
     function tick() { if (dirty) { draw(); dirty = false; } }
-    return { tick: tick, reset: function () { charges[0] = { x: W * 0.34, y: H * 0.5, q: 1 }; charges[1] = { x: W * 0.66, y: H * 0.5, q: -1 }; sl1.set(1); sl2.set(-1); dirty = true; } };
+    return { tick: tick, reset: function () { charges[0] = { x: W * 0.34, y: H * 0.5, q: 1 }; charges[1] = { x: W * 0.66, y: H * 0.5, q: -1 }; sl1.reset(); sl2.reset(); tog.reset(); dirty = true; } };
   }
 
   /* ------------------------------------------------------------------ */
@@ -407,6 +463,7 @@
     });
     function gauss() { var u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2832 * v); }
     function reset() {
+      T = 300; maxV = 4 * Math.sqrt(T); slT.reset();
       parts = [];
       for (var i = 0; i < N; i++) parts.push({ x: box.x + Math.random() * box.w, y: box.y + Math.random() * box.h, vx: gauss() * Math.sqrt(T), vy: gauss() * Math.sqrt(T) });
       hist = []; frame = 0; collisions = 0;
@@ -519,7 +576,7 @@
       text(ctx, 'ψ(x)', x0 + 8, 92, 11, C.accent);
       text(ctx, '|ψ|²', x0 + 8, 300, 11, C.copper);
       /* energy ladder: equal spacing in sqrt(E), since E ∝ n² */
-      var ex = 640, ey = 340;
+      var ex = 600, ey = 340;
       for (var n = 1; n <= 10; n++) {
         var yy3 = ey - (n / 10) * 250;
         var cur = (n === P.n) || (P.sup && n === P.n2);
@@ -527,8 +584,8 @@
         line(ctx, ex, yy3, ex + 54, yy3, cur ? C.copper : 'rgba(22,29,36,.22)', cur ? 2 : 1);
         text(ctx, 'n=' + n, ex + 60, yy3, 9, cur ? C.copper : C.muted);
       }
-      text(ctx, 'Eₙ ∝ n²', ex + 27, 58, 11, C.muted, 'center');
-      text(ctx, '√E 刻度', ex + 27, 72, 9, C.muted, 'center');
+      text(ctx, 'Eₙ ∝ n²', ex + 27, 52, 11, C.muted, 'center');
+      text(ctx, '√E 刻度', ex + 27, 70, 9, C.muted, 'center');
       var nodes = P.sup ? '叠加态' : String(P.n - 1);
       out(outEl, [
         ['能级 Eₙ/E₁', String(P.n * P.n)],
@@ -537,7 +594,13 @@
         ['模式', P.sup ? '拍频振荡' : '定态']
       ]);
     }
-    return { tick: tick, reset: function () { t = 0; } };
+    return {
+      tick: tick,
+      reset: function () {
+        P.n = 1; P.n2 = 2; P.sup = 0; t = 0;
+        slN.reset(); slN2.reset(); tog.reset();
+      }
+    };
   }
 
   /* ------------------------------------------------------------------ */
@@ -547,8 +610,9 @@
     var ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     var P = { beta: 0.5 }, t = 0, shipX = 90, ph = 0, ticks = 0, trail = [];
     var shipW = 190, shipH = 230, mirrorTop = 90, mirrorBot = 300;
-    var slV = slider(ctrl, '飞船速度 v/c', 0, 0.95, 0.01, P.beta, '', function (v) { P.beta = v; reset(); });
-    function reset() { t = 0; shipX = 80; ph = 0; ticks = 0; trail = []; }
+    var slV = slider(ctrl, '飞船速度 v/c', 0, 0.95, 0.01, P.beta, '', function (v) { P.beta = v; resetState(); });
+    function resetState() { t = 0; shipX = 80; ph = 0; ticks = 0; trail = []; }
+    function reset() { P.beta = 0.5; slV.reset(); resetState(); }
     function tick(dt) {
       t += dt; var gamma = 1 / Math.sqrt(1 - P.beta * P.beta);
       var cpx = 150; /* px per second for light in ship frame */
@@ -605,16 +669,17 @@
   function simBrownian(cv, ctrl, outEl) {
     var ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     var N = 90, D = 0.8, box = { x: 24, y: 24, w: 440, h: 372 }, parts = [], init = [], msd = [], t = 0, trail = [], frame = 0;
-    var slD = slider(ctrl, '扩散系数 D', 0.2, 2.0, 0.05, D, '', function (v) { D = v; reset(); });
+    var slD = slider(ctrl, '扩散系数 D', 0.2, 2.0, 0.05, D, '', function (v) { D = v; resetState(); });
     function gauss() { var u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2832 * v); }
-    function reset() {
+    function resetState() {
       parts = []; init = []; msd = []; trail = []; t = 0; frame = 0;
       for (var i = 0; i < N; i++) {
         var p = { x: box.x + box.w / 2 + gauss() * 8, y: box.y + box.h / 2 + gauss() * 8 };
         parts.push(p); init.push({ x: p.x, y: p.y });
       }
     }
-    reset();
+    function reset() { D = 0.8; slD.reset(); resetState(); }
+    resetState();
     function tick(dt) {
       var h = Math.min(dt, 0.04);
       t += h;
@@ -675,14 +740,19 @@
   function simCyclotron(cv, ctrl, outEl) {
     var ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     var P = { B: 1.0, v: 0.8, sign: 1 }, st = {}, trail = [];
-    var slB = slider(ctrl, '磁场 B', 0.3, 2.0, 0.05, P.B, '', function (v) { P.B = v; reset(); });
-    var slV = slider(ctrl, '速率 v', 0.2, 1.5, 0.05, P.v, '', function (v) { P.v = v; reset(); });
-    var tog = toggle(ctrl, '电荷符号', ['正电荷 +', '负电荷 −'], 0, function (i) { P.sign = i ? -1 : 1; reset(); });
-    function reset() {
+    var slB = slider(ctrl, '磁场 B', 0.3, 2.0, 0.05, P.B, '', function (v) { P.B = v; resetState(); });
+    var slV = slider(ctrl, '速率 v', 0.2, 1.5, 0.05, P.v, '', function (v) { P.v = v; resetState(); });
+    var tog = toggle(ctrl, '电荷符号', ['正电荷 +', '负电荷 −'], 0, function (i) { P.sign = i ? -1 : 1; resetState(); });
+    function resetState() {
       var r = P.v / P.B;
       st = { x: r, y: 0, vx: 0, vy: P.v }; trail = [];
     }
-    reset();
+    function reset() {
+      P.B = 1.0; P.v = 0.8; P.sign = 1;
+      slB.reset(); slV.reset(); tog.reset();
+      resetState();
+    }
+    resetState();
     function tick(dt) {
       var n = 8, h = Math.min(dt, 0.04) / n;
       for (var i = 0; i < n; i++) {
@@ -867,7 +937,12 @@
         ['平面波近似 T', isNaN(ana) ? '—' : (ana * 100).toFixed(2) + ' %']
       ]);
     }
-    return { tick: tick, reset: initPacket };
+    function reset() {
+      P.V0 = 2.0; P.a = 1.6; P.k0 = 2.0;
+      slV.reset(); slA.reset(); slK.reset();
+      buildV(); initPacket();
+    }
+    return { tick: tick, reset: reset };
   }
 
   /* ------------------------------------------------------------------ */
@@ -891,6 +966,16 @@
     return def;
   }
 
+  function syncPauseButtons() {
+    for (var i = 0; i < order.length; i++) {
+      var d = reg[order[i]];
+      var btn = document.querySelector('[data-act="pause"][data-sim="' + d.id + '"]');
+      if (!btn) continue;
+      btn.textContent = d.paused ? '继续' : '暂停';
+      btn.setAttribute('aria-pressed', d.paused ? 'true' : 'false');
+    }
+  }
+
   function initAll() {
     for (var i = 0; i < 10; i++) {
       var ids = ['pendulum', 'wave', 'orbit', 'efield', 'gas', 'well', 'lightclock', 'brownian', 'cyclotron', 'tunneling'];
@@ -901,8 +986,8 @@
       if (!b) return;
       var id = b.getAttribute('data-sim'), act = b.getAttribute('data-act'), d = reg[id];
       if (!d) return;
-      if (act === 'reset') { if (d.reset) d.reset(); d.paused = false; if (b.parentNode) { var pb = b.parentNode.querySelector('[data-act="pause"]'); if (pb) pb.textContent = '暂停'; } }
-      if (act === 'pause') { d.paused = !d.paused; b.textContent = d.paused ? '继续' : '暂停'; }
+      if (act === 'reset') { if (d.reset) d.reset(); d.paused = false; d.autoPaused = false; syncPauseButtons(); }
+      if (act === 'pause') { d.paused = !d.paused; if (!d.paused) d.autoPaused = false; syncPauseButtons(); }
     });
     if (!running) {
       running = true; last = performance.now();
@@ -912,9 +997,13 @@
         for (var j = 0; j < order.length; j++) {
           var dd = reg[order[j]];
           for (var k = 0; k < steps; k++) { try { dd.tick(1 / 60); } catch (e) { } }
-          dd.paused = true;
+          dd.paused = true; dd.autoPaused = false;
         }
       }
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        for (var q = 0; q < order.length; q++) { reg[order[q]].paused = true; reg[order[q]].autoPaused = false; }
+      }
+      syncPauseButtons();
       requestAnimationFrame(loop);
     }
   }
@@ -933,8 +1022,24 @@
   }
 
   window.__atlasSims = {
-    resumeAll: function () { for (var i = 0; i < order.length; i++) reg[order[i]].paused = false; },
-    pauseAll: function () { for (var i = 0; i < order.length; i++) reg[order[i]].paused = true; },
+    resumeAll: function () {
+      for (var i = 0; i < order.length; i++) {
+        var d = reg[order[i]];
+        if (d.autoPaused) { d.paused = false; d.autoPaused = false; }
+      }
+      syncPauseButtons();
+    },
+    pauseForView: function () {
+      for (var i = 0; i < order.length; i++) {
+        var d = reg[order[i]];
+        if (!d.paused) { d.paused = true; d.autoPaused = true; }
+      }
+      syncPauseButtons();
+    },
+    pauseAll: function () {
+      for (var i = 0; i < order.length; i++) { reg[order[i]].paused = true; reg[order[i]].autoPaused = false; }
+      syncPauseButtons();
+    },
     get: function (id) { return reg[id]; }
   };
 
