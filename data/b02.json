@@ -34,7 +34,7 @@
       "plain": "把一个灯泡放进完全密封的铁盒，你把收音机贴着盒子，一点信号都没有；盒子上开个小孔，场线就漏出来。高斯定理说的是同一件事的静电版本：穿过任意闭合面的电通量，只由面内的电荷决定，外面的电荷无论多强都互相抵消掉了。正因为只认面内的源，对称的电荷分布才能几行字算出电场。电势的好处是把矢量问题变成标量问题：叠加时直接加数字，不必再画平行四边形。电场是电势的负梯度，等势面越密的地方场越强。",
       "math": "$\\oint_S\\mathbf E\\cdot d\\mathbf A=Q_{\\rm in}/\\epsilon_0$，微分形式 $\\nabla\\cdot\\mathbf E=\\rho/\\epsilon_0$。静电场无旋，可写 $\\mathbf E=-\\nabla\\varphi$，点电荷电势 $\\varphi=q/(4\\pi\\epsilon_0r)$，多电荷直接标量相加。适用：真空静电，且需有对称性才便于求 $\\mathbf E$；时变场中电势还要加矢势。",
       "formula": "$$\\oint_S\\mathbf E\\cdot d\\mathbf A=\\frac{Q_{\\rm in}}{\\varepsilon_0},\\qquad \\nabla\\cdot\\mathbf E=\\frac{\\rho}{\\varepsilon_0},\\qquad \\mathbf E=-\\nabla\\varphi$$",
-      "how": "电容计算、屏蔽腔设计、静电透镜都靠它；泊松方程 $\\nabla^2\\varphi=-\\rho/\\epsilon_0$ 是电磁场数值求解器的核心。高斯定理在引力里同构，把 $\\rho$ 换成质量密度就得到牛顿引力的场方程，这条线一直通到广义相对论。",
+      "how": "电容计算、屏蔽腔设计、静电透镜都靠它；泊松方程 $\\nabla^2\\varphi=-\\rho/\\epsilon_0$ 是电磁场数值求解器的核心。把电荷换成质量、$1/\\epsilon_0$ 换成 $-4\\pi G$，高斯定理就变成 $\\oint \\mathbf g\\cdot d\\mathbf A=-4\\pi GM$，即牛顿引力的高斯定理；这条线一直通到广义相对论。",
       "sim": "efield",
       "books": [
         {

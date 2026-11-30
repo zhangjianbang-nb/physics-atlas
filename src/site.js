@@ -15,6 +15,7 @@
     if (VIEWS.indexOf(name) < 0) name = 'top';
     var prev = current;
     current = name;
+    document.body.setAttribute('data-view', name);
     $all('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'view-' + name); });
     $all('.tab').forEach(function (t) {
       var on = t.getAttribute('data-view') === name;
@@ -22,9 +23,13 @@
       t.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     $all('.side-link[data-view]').forEach(function (a) { a.classList.toggle('cur', a.getAttribute('data-view') === name); });
-    if (scroll !== false) window.scrollTo({ top: 0, behavior: 'auto' });
-    if (name === 'sims' && window.__atlasSims) window.__atlasSims.resumeAll();
-    else if (prev === 'sims' && window.__atlasSims) window.__atlasSims.pauseForView();
+    var skip = $('.skip');
+    if (skip) skip.setAttribute('href', '#view-' + name);
+    if (scroll !== false) window.scrollTo({ top: 0, behavior: 'instant' });
+    if (name === 'sims' && window.__atlasSims) {
+      window.__atlasSims.resumeAll();
+      setTimeout(function () { if (window.__atlasSims.centerMobile) window.__atlasSims.centerMobile(); }, 80);
+    } else if (prev === 'sims' && window.__atlasSims) window.__atlasSims.pauseForView();
   }
 
   function scrollToId(id) {
@@ -48,7 +53,7 @@
 
   function go(hash, view, id) {
     history.pushState(null, '', '#' + hash);
-    showView(view, false);
+    showView(view, !id);
     if (id) setTimeout(function () { scrollToId(id); }, 100);
   }
 
@@ -74,6 +79,8 @@
       return;
     }
     if (VIEWS.indexOf(hash) >= 0) { showView(hash); return; }
+    var vm = /^view-(\w+)$/.exec(hash);
+    if (vm && VIEWS.indexOf(vm[1]) >= 0) { showView(vm[1]); return; }
     history.replaceState(null, '', '#top');
     showView('top');
   }
@@ -124,6 +131,12 @@
     if (tocMask) tocMask.classList.toggle('on', open);
     tocBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     tocDrawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    document.body.classList.toggle('toc-open', open);
+    if (open) {
+      setTimeout(function () { if (tocClose) tocClose.focus(); }, 40);
+    } else if (tocDrawer.contains(document.activeElement)) {
+      tocBtn.focus();
+    }
   }
   if (tocBtn) tocBtn.addEventListener('click', function () { setToc(!tocDrawer.classList.contains('on')); });
   if (tocClose) tocClose.addEventListener('click', function () { setToc(false); tocBtn.focus(); });
@@ -131,6 +144,14 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') setToc(false);
+    if (tocDrawer && tocDrawer.classList.contains('on') && e.key === 'Tab') {
+      var f = $all('a[href],button:not([disabled])', tocDrawer);
+      if (f.length) {
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
     var st = e.target.closest('[data-sim][role="button"]');
     if (st && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); st.click(); }
   });
@@ -153,7 +174,10 @@
   var clearBtn = $('#searchClear');
   function runSearch() {
     var q = (search.value || '').trim().toLowerCase();
-    if (current !== 'branches') showView('branches');
+    if (current !== 'branches') {
+      showView('branches');
+      history.replaceState(null, '', '#branches');
+    }
     var nodes = $all('.node');
     var shown = 0;
     nodes.forEach(function (n) {
@@ -184,6 +208,23 @@
   }
   if (clearBtn) {
     clearBtn.addEventListener('click', function () { search.value = ''; runSearch(); search.focus(); });
+  }
+
+  /* glossary filter */
+  var glossSearch = $('#glossSearch');
+  if (glossSearch) {
+    glossSearch.addEventListener('input', function () {
+      var q = (glossSearch.value || '').trim().toLowerCase();
+      var items = $all('#view-glossary .gloss');
+      var shown = 0;
+      items.forEach(function (it) {
+        var hit = !q || (it.textContent || '').toLowerCase().indexOf(q) >= 0;
+        it.style.display = hit ? '' : 'none';
+        if (hit) shown++;
+      });
+      var cnt = $('#glossCount');
+      if (cnt) cnt.textContent = q ? ('「' + glossSearch.value.trim() + '」命中 ' + shown + ' / ' + items.length + ' 条') : '';
+    });
   }
 
   /* progress + scroll spy */
@@ -232,6 +273,13 @@
   function boot() {
     var b = $('#boot');
     if (b) b.classList.add('gone');
+    $all('.view').forEach(function (v) { v.setAttribute('tabindex', '-1'); });
+    var skip = $('.skip');
+    if (skip) skip.addEventListener('click', function (e) {
+      e.preventDefault();
+      var v = document.getElementById('view-' + current);
+      if (v) v.focus();
+    });
     renderMath();
     route(location.hash);
     setTimeout(function () {

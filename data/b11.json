@@ -8,7 +8,7 @@
     {
       "name": "理想流体与欧拉方程",
       "alias": "Ideal Fluid、Euler Equations、伯努利方程",
-      "plain": "河水绕过桥墩，表面画出平滑的流线，水在墩前减速、两侧加速，过去之后又合拢。理想流体就是这样的水：没有粘性，没有热传导，密度只随压强变。给一小团流体写牛顿第二定律，左边是它的加速度，右边是压强差推它的力和重力，就得到欧拉方程；再配上一句话“流体不会凭空产生或消失”，就是连续性方程。伯努利方程是它沿流线的积分：流速快的地方压强低，喷雾器、飞机机翼的升力、文丘里流量计都靠这条账。",
+      "plain": "河水绕过桥墩，表面画出平滑的流线，水在墩前减速、两侧加速，过去之后又合拢。理想流体就是这样的水：没有粘性，没有热传导，密度只随压强变。给一小团流体写牛顿第二定律，左边是它的加速度，右边是压强差推它的力和重力，就得到欧拉方程；再配上一句话“流体不会凭空产生或消失”，就是连续性方程。伯努利方程是它沿流线的积分：流速快的地方压强低，喷雾器、文丘里流量计靠这条账；机翼升力还要靠环量与攻角。",
       "math": "连续性方程 $\\partial_t\\rho+\\nabla\\cdot(\\rho\\mathbf u)=0$ 保证质量守恒；欧拉方程 $\\rho(\\partial_t\\mathbf u+\\mathbf u\\cdot\\nabla\\mathbf u)=-\\nabla p+\\rho\\mathbf g$ 是动量守恒。不可压时 $\\nabla\\cdot\\mathbf u=0$，沿定常流线有 $p+\\frac12\\rho u^2+\\rho gz=\\text{常数}$。",
       "formula": "$$\\frac{\\partial\\rho}{\\partial t}+\\nabla\\cdot(\\rho\\mathbf u)=0,\\qquad \\rho\\left(\\frac{\\partial\\mathbf u}{\\partial t}+\\mathbf u\\cdot\\nabla\\mathbf u\\right)=-\\nabla p+\\rho\\mathbf g$$ $$p+\\frac{1}{2}\\rho u^2+\\rho gz=\\text{const}\\quad(\\text{along a streamline})$$",
       "how": "管道设计、水翼和大气环流都从这套方程出发；不可压无旋时可以用势函数把流场化成复变函数问题，和数学物理的调和函数接上。伯努利解释流量计与文丘里效应；机翼升力还要结合环量、攻角与下洗，不能只靠伯努利，而且它只沿流线成立、假设无粘。",

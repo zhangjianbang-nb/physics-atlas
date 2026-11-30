@@ -93,6 +93,16 @@ def essay_html(br):
     for s in e["sections"]:
         ps = "".join("<p>%s</p>" % esc(p) for p in s["p"])
         secs.append('<div class="esec"><h4>%s</h4>%s</div>' % (esc(s["h"]), ps))
+    ids = [b["id"] for b in BRANCHES]
+    i = ids.index(br["id"])
+    nav = ['<div class="essay-nav"><a href="#deep">← 返回十四篇深读</a>']
+    if i > 0:
+        p = BRANCHES[i - 1]
+        nav.append('<a href="#deep-%s" data-goto="deep-%s">上一篇：%s</a>' % (p["id"], p["id"], esc(p["title"])))
+    if i < len(BRANCHES) - 1:
+        n = BRANCHES[i + 1]
+        nav.append('<a href="#deep-%s" data-goto="deep-%s">下一篇：%s</a>' % (n["id"], n["id"], esc(n["title"])))
+    nav.append("</div>")
     return """
 <section class="essay" id="deep-%(id)s">
   <div class="essay-head">
@@ -102,8 +112,9 @@ def essay_html(br):
   </div>
   <div class="essay-body">%(secs)s</div>
   <p class="essay-close">%(closing)s</p>
+  %(nav)s
 </section>""" % dict(id=br["id"], title=esc(br["title"]), etitle=esc(e["title"]),
-                    lede=esc(e["lede"]), secs="".join(secs), closing=esc(e["closing"]))
+                    lede=esc(e["lede"]), secs="".join(secs), closing=esc(e["closing"]), nav="".join(nav))
 
 def branch_section(bi, br):
     nodes = "".join(node_card(bi, ni, n) for ni, n in enumerate(br["nodes"], 1))
@@ -240,7 +251,8 @@ def sims_view():
   <div class="sim-head"><h3>%(title)s</h3><span class="sim-tag">%(tag)s</span><span class="sim-en">%(en)s</span></div>
   <p class="sim-desc">%(desc)s</p>
   <div class="sim-body">
-    <div class="cvwrap"><canvas id="cv-%(id)s" width="720" height="420" role="img" aria-label="%(title)s 交互仿真画布">您的浏览器不支持 Canvas，请升级浏览器。</canvas><div class="cvhint">手机上可左右滑动查看完整画布</div></div>
+    <div class="cvwrap"><canvas id="cv-%(id)s" width="720" height="420" role="img" aria-label="%(title)s 交互仿真画布">您的浏览器不支持 Canvas，请升级浏览器。</canvas></div>
+    <div class="cvhint">手机上可左右滑动查看完整画布</div>
     <div class="sim-side">
       <div class="ctrl-host" id="ctrl-%(id)s"></div>
       <div class="sim-btns"><button class="sbtn" data-act="reset" data-sim="%(id)s" aria-label="重置%(title)s">重置</button><button class="sbtn" data-act="pause" data-sim="%(id)s" aria-label="暂停或继续%(title)s" aria-pressed="false">暂停</button></div>
@@ -249,7 +261,7 @@ def sims_view():
   </div>
   <div class="sim-note">%(note)s<div class="sim-hint">%(hint)s</div></div>
 </section>""" % dict(id=s["id"], title=esc(s["title"]), tag=esc(s["tag"]), en=esc(s["en"]),
-                     desc=esc(s["desc"]), note=s["note"], hint=esc(s["hint"])))
+                     desc=esc(s["desc"]), note=esc(s["note"]), hint=esc(s["hint"])))
     return """
 <div class="view" id="view-sims">
   <div class="wrap">
@@ -274,7 +286,7 @@ def links_view():
   <div class="link-formula">%(formula)s</div>
   <p>%(text)s</p>
   <div class="link-brs">涉及分支：%(brs)s</div>
-</div>""" % dict(id=esc(l["id"]), title=esc(l["title"]), en=esc(l["en"]), formula=l["formula"],
+</div>""" % dict(id=esc(l["id"]), title=esc(l["title"]), en=esc(l["en"]), formula=esc(l["formula"]),
                  text=esc(l["text"]), brs=brs))
     return """
 <div class="view" id="view-links">
@@ -299,7 +311,7 @@ def quiz_view():
 <div class="quiz-item">
   <div class="quiz-q"><span class="qno">Q%02d</span>%s</div>
   <details><summary>看答案</summary><div class="quiz-a">%s</div></details>
-</div>""" % (qn, it["q"], it["a"]))
+</div>""" % (qn, esc(it["q"]), esc(it["a"])))
         groups.append("""
 <div class="quiz-group"><div class="quiz-head"><h3>%s</h3></div>%s</div>""" % (esc(g["title"]), "".join(items)))
     return """
@@ -315,15 +327,16 @@ def quiz_view():
 </div>""" % "".join(groups)
 
 def glossary_view():
-    items = "".join('<div class="gloss"><dt>%s</dt><dd>%s</dd></div>' % (esc(t["dt"]), t["dd"]) for t in GLOSSARY)
+    items = "".join('<div class="gloss"><dt>%s</dt><dd>%s</dd></div>' % (esc(t["dt"]), esc(t["dd"])) for t in GLOSSARY)
     return """
 <div class="view" id="view-glossary">
   <div class="wrap">
     <header class="hero" style="padding-bottom:8px">
       <div class="kicker">%d 条术语</div>
       <h1 style="font-size:clamp(30px,4vw,44px)">物理学的常用词</h1>
-      <p class="lede">按中文名排列，每条一句人话定义。读到不熟的词，回来查一下；术语不是装饰，它决定了你能不能看懂下一段的方程。</p>
+      <p class="lede">按物理脉络排列，每条一句人话定义。读到不熟的词，回来查一下；术语不是装饰，它决定了你能不能看懂下一段的方程。</p>
     </header>
+    <div class="gloss-tools"><input id="glossSearch" type="search" placeholder="过滤术语…" aria-label="过滤术语" autocomplete="off"><span id="glossCount" role="status" aria-live="polite"></span></div>
     <dl class="gloss-grid">%s</dl>
   </div>
 </div>""" % (len(GLOSSARY), items)
@@ -338,8 +351,8 @@ def books_view():
     for key in sorted(groups, key=lambda k: (order.index(k) if k in order else 99, k)):
         rows = []
         for b in sorted(groups[key], key=lambda x: -(x.get("pages") or 0)):
-            rows.append("<tr><td class='t'>%s</td><td class='a'>%s</td><td class='p'>%d 页</td><td class='i'><button class=\"bid\" type=\"button\" data-copy=\"%s\" title=\"复制 KB id\">%s</button></td></tr>"
-                        % (esc(b["short"]), esc(b.get("author", "")), b.get("pages") or 0, esc(b["id"]), esc(b["id"])))
+            rows.append("<tr><td class='t'>%s<button class=\"bid bid-m\" type=\"button\" data-copy=\"%s\" title=\"复制 KB id\">%s</button></td><td class='a'>%s</td><td class='p'>%d 页</td><td class='i'><button class=\"bid\" type=\"button\" data-copy=\"%s\" title=\"复制 KB id\">%s</button></td></tr>"
+                        % (esc(b["short"]), esc(b["id"]), esc(b["id"]), esc(b.get("author", "")), b.get("pages") or 0, esc(b["id"]), esc(b["id"])))
         secs.append("""
 <div class="book-group"><h3>%s</h3>
 <table class="book-table"><thead><tr><th>书目</th><th>作者/编者</th><th>页数</th><th>KB id</th></tr></thead><tbody>%s</tbody></table>
@@ -402,7 +415,7 @@ def build():
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <style>%(css)s</style>
 </head>
-<body>
+<body data-view="top">
 <a class="skip" href="#view-top">跳到正文</a>
 <div id="boot" role="status"><b>物理学地图</b><span>正在装载 161 个知识点与 14 篇深读…</span></div>
 <div class="progress" id="progress"></div>
@@ -418,7 +431,7 @@ def build():
     <button class="tab" role="tab" aria-selected="false" aria-controls="view-glossary" data-view="glossary">术语</button>
     <button class="tab" role="tab" aria-selected="false" aria-controls="view-books" data-view="books">书目</button>
   </nav>
-  <div class="searchbox"><input id="search" type="search" placeholder="搜索 161 个知识点…" aria-label="搜索知识点" autocomplete="off"><button id="searchClear" type="button" aria-label="清除搜索" title="清除搜索">×</button></div>
+  <div class="searchbox"><input id="search" type="search" placeholder="搜索知识点…" aria-label="搜索知识点" autocomplete="off"><button id="searchClear" type="button" aria-label="清除搜索" title="清除搜索">×</button></div>
 </header>
 <aside class="sidebar">%(sidebar)s</aside>
 %(mobiletoc)s

@@ -976,11 +976,22 @@
     }
   }
 
+  function centerMobile() {
+    if (window.innerWidth > 700) return;
+    var wraps = document.querySelectorAll('.cvwrap');
+    for (var w = 0; w < wraps.length; w++) {
+      if (!wraps[w].clientWidth) continue;
+      var cv = wraps[w].querySelector('canvas');
+      if (cv) wraps[w].scrollLeft = Math.max(0, (cv.offsetWidth - wraps[w].clientWidth) / 2);
+    }
+  }
+
   function initAll() {
     for (var i = 0; i < 10; i++) {
       var ids = ['pendulum', 'wave', 'orbit', 'efield', 'gas', 'well', 'lightclock', 'brownian', 'cyclotron', 'tunneling'];
       initOne(ids[i]);
     }
+    centerMobile();
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-act]');
       if (!b) return;
@@ -1022,6 +1033,7 @@
   }
 
   window.__atlasSims = {
+    centerMobile: centerMobile,
     resumeAll: function () {
       for (var i = 0; i < order.length; i++) {
         var d = reg[order[i]];

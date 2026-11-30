@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Static checks for the Physics Atlas site."""
-import json, os, re, sys
+import html as htmlmod, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data")
@@ -116,6 +116,19 @@ for name in sorted(os.listdir(DATA)):
         s = "".join(walk(d))
         total_cjk += cjk(s)
         total_chars += len(s)
+
+site_html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+raw_lt = 0
+for name in sorted(os.listdir(DATA)):
+    if not name.endswith(".json"):
+        continue
+    with open(os.path.join(DATA, name), encoding="utf-8") as f:
+        d = json.load(f)
+    for s in walk(d):
+        if re.search(r"<[A-Za-z/]", s):
+            raw_lt += 1
+            ok(htmlmod.escape(s, quote=False) in site_html, "%s: raw < not HTML-escaped: %s" % (name, s[:60]))
+ok(raw_lt >= 2, "expected at least 2 strings with raw <; found %d" % raw_lt)
 
 print("branches=%d nodes=%d sims=%d quiz=%d glossary=%d books=%d essays=%d"
       % (len(branches), total_nodes, len(sims), sum(len(g["items"]) for g in quiz),
