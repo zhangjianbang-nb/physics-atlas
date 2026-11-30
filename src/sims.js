@@ -982,7 +982,9 @@
     for (var w = 0; w < wraps.length; w++) {
       if (!wraps[w].clientWidth) continue;
       var cv = wraps[w].querySelector('canvas');
-      if (cv) wraps[w].scrollLeft = Math.max(0, (cv.offsetWidth - wraps[w].clientWidth) / 2);
+      /* wave: keep the barrier and both slits in view; centring hides them */
+      var x = cv && cv.id === 'cv-wave' ? 150 : (cv ? (cv.offsetWidth - wraps[w].clientWidth) / 2 : 0);
+      if (cv) wraps[w].scrollLeft = Math.max(0, x);
     }
   }
 

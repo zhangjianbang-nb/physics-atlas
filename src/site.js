@@ -15,12 +15,17 @@
     if (VIEWS.indexOf(name) < 0) name = 'top';
     var prev = current;
     current = name;
+    if (name !== 'branches' && search && search.value) resetFilter();
     document.body.setAttribute('data-view', name);
-    $all('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'view-' + name); });
+    $all('.view').forEach(function (v) {
+      v.classList.toggle('on', v.id === 'view-' + name);
+      v.setAttribute('aria-hidden', v.id === 'view-' + name ? 'false' : 'true');
+    });
     $all('.tab').forEach(function (t) {
       var on = t.getAttribute('data-view') === name;
       t.classList.toggle('on', on);
       t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
     });
     $all('.side-link[data-view]').forEach(function (a) { a.classList.toggle('cur', a.getAttribute('data-view') === name); });
     var skip = $('.skip');
@@ -51,10 +56,18 @@
     window.addEventListener('touchstart', cancel, { passive: true });
   }
 
+  function focusHeading(el) {
+    if (!el) return;
+    var h = el.querySelector('h1,h2,h3');
+    var t = h || el;
+    t.setAttribute('tabindex', '-1');
+    try { t.focus({ preventScroll: true }); } catch (err) { t.focus(); }
+  }
+
   function go(hash, view, id) {
     history.pushState(null, '', '#' + hash);
     showView(view, !id);
-    if (id) setTimeout(function () { scrollToId(id); }, 100);
+    if (id) setTimeout(function () { scrollToId(id); focusHeading(document.getElementById(id)); }, 100);
   }
 
   function route(hash) {
@@ -125,6 +138,7 @@
 
   /* mobile branch drawer */
   var tocBtn = $('#mobileToc'), tocDrawer = $('#tocDrawer'), tocMask = $('#tocMask'), tocClose = $('#tocClose');
+  if (tocDrawer) tocDrawer.setAttribute('inert', '');
   function setToc(open) {
     if (!tocDrawer || !tocBtn) return;
     tocDrawer.classList.toggle('on', open);
@@ -133,9 +147,11 @@
     tocDrawer.setAttribute('aria-hidden', open ? 'false' : 'true');
     document.body.classList.toggle('toc-open', open);
     if (open) {
+      tocDrawer.removeAttribute('inert');
       setTimeout(function () { if (tocClose) tocClose.focus(); }, 40);
-    } else if (tocDrawer.contains(document.activeElement)) {
-      tocBtn.focus();
+    } else {
+      if (tocDrawer.contains(document.activeElement)) tocBtn.focus();
+      tocDrawer.setAttribute('inert', '');
     }
   }
   if (tocBtn) tocBtn.addEventListener('click', function () { setToc(!tocDrawer.classList.contains('on')); });
@@ -152,6 +168,20 @@
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     }
+    var tab = e.target.closest('.tab');
+    if (tab) {
+      var list = $all('.tab'), idx = list.indexOf(tab), next = -1;
+      if (e.key === 'ArrowRight') next = (idx + 1) % list.length;
+      else if (e.key === 'ArrowLeft') next = (idx - 1 + list.length) % list.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = list.length - 1;
+      if (next >= 0) {
+        e.preventDefault();
+        list[next].focus();
+        list[next].click();
+        return;
+      }
+    }
     var st = e.target.closest('[data-sim][role="button"]');
     if (st && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); st.click(); }
   });
@@ -160,12 +190,12 @@
   function toast(msg) {
     var t = $('#toast');
     if (!t) {
-      t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite');
+      t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); t.setAttribute('aria-hidden', 'true');
       document.body.appendChild(t);
     }
-    t.textContent = msg; t.classList.add('on');
+    t.textContent = msg; t.setAttribute('aria-hidden', 'false'); t.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 1600);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); t.setAttribute('aria-hidden', 'true'); }, 1600);
   }
 
   /* search */
@@ -189,16 +219,20 @@
       var any = b.querySelector('.node:not(.hide)');
       b.style.display = any ? '' : 'none';
     });
-    if (clearBtn) clearBtn.style.display = q ? '' : 'none';
+    if (clearBtn) clearBtn.classList.toggle('show', !!q);
     if (status) {
-      status.textContent = q ? ('「' + (search.value || '').trim() + '」命中 ' + shown + ' / ' + nodes.length + ' 个知识点') : '';
+      if (!q) status.textContent = '';
+      else if (!shown) status.textContent = '没有匹配「' + (search.value || '').trim() + '」的知识点；试试更短的关键词，或到术语页查定义。';
+      else status.textContent = '「' + (search.value || '').trim() + '」命中 ' + shown + ' / ' + nodes.length + ' 个知识点';
     }
   }
   function resetFilter() {
-    if (!search) return;
-    if (!search.value) return;
+    if (!search || !search.value) return;
     search.value = '';
-    runSearch();
+    $all('.node').forEach(function (n) { n.classList.remove('hide'); });
+    $all('.branch').forEach(function (b) { b.style.display = ''; });
+    if (clearBtn) clearBtn.classList.remove('show');
+    if (status) status.textContent = '';
   }
   if (search) {
     search.addEventListener('input', runSearch);
@@ -272,13 +306,23 @@
 
   function boot() {
     var b = $('#boot');
-    if (b) b.classList.add('gone');
-    $all('.view').forEach(function (v) { v.setAttribute('tabindex', '-1'); });
+    if (b) {
+      b.classList.add('gone');
+      b.setAttribute('aria-hidden', 'true');
+      b.removeAttribute('role');
+      setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 500);
+    }
+    $all('.tab').forEach(function (t) { t.id = 'tab-' + t.getAttribute('data-view'); });
+    $all('.view').forEach(function (v) {
+      var n = v.id.replace('view-', '');
+      v.setAttribute('tabindex', '-1');
+      v.setAttribute('role', 'tabpanel');
+      v.setAttribute('aria-labelledby', 'tab-' + n);
+    });
     var skip = $('.skip');
     if (skip) skip.addEventListener('click', function (e) {
       e.preventDefault();
-      var v = document.getElementById('view-' + current);
-      if (v) v.focus();
+      focusHeading(document.getElementById('view-' + current));
     });
     renderMath();
     route(location.hash);

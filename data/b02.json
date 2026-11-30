@@ -55,8 +55,8 @@
       "name": "导体与电介质",
       "alias": "Conductors & Dielectrics",
       "plain": "把一块金属放进电场，里面的自由电子像被风吹的沙子，瞬间重新排布，直到内部电场为零——导体是「场的橡皮擦」，电荷全挤到表面。电介质不一样，它的电荷被原子拴住，只能在原地被拉长成一个个小偶极子，像一片被压弯的小弹簧，把外场削弱一点，却不完全抹掉。导体表面的电荷分布很有讲究：尖锐处电荷密、场强高，所以避雷针要把电荷引到尖端放电；介质则会在界面处积累束缚电荷，让电场线在两种材料交界处折断。",
-      "math": "导体内部 $\\mathbf E=0$，电荷只能分布在表面，面电荷密度 $\\sigma=\\epsilon_0E_n$。介质极化强度 $\\mathbf P$，电位移 $\\mathbf D=\\epsilon_0\\mathbf E+\\mathbf P$，满足 $\\nabla\\cdot\\mathbf D=\\rho_f$；线性介质 $\\epsilon=\\epsilon_0(1+\\chi_e)$。边界条件 $E_{1t}=E_{2t}$、$D_{1n}-D_{2n}=\\sigma_f$，这是求解场分布的接口。",
-      "formula": "$$\\mathbf D=\\varepsilon_0\\mathbf E+\\mathbf P,\\qquad \\nabla\\cdot\\mathbf D=\\rho_f,\\qquad E_{1t}=E_{2t},\\quad D_{1n}-D_{2n}=\\sigma_f$$",
+      "math": "导体内部 $\\mathbf E=0$，电荷只能分布在表面，面电荷密度 $\\sigma=\\epsilon_0E_n$。介质极化强度 $\\mathbf P$，电位移 $\\mathbf D=\\epsilon_0\\mathbf E+\\mathbf P$，满足 $\\nabla\\cdot\\mathbf D=\\rho_f$；线性介质 $\\epsilon=\\epsilon_0(1+\\chi_e)$。边界条件 $E_{1t}=E_{2t}$、$D_{2n}-D_{1n}=\\sigma_f$，这是求解场分布的接口。",
+      "formula": "$$\\mathbf D=\\varepsilon_0\\mathbf E+\\mathbf P,\\qquad \\nabla\\cdot\\mathbf D=\\rho_f,\\qquad E_{1t}=E_{2t},\\quad D_{2n}-D_{1n}=\\sigma_f$$",
       "how": "电容器的介质选型、电缆绝缘、MOS 栅氧的介电常数决定栅电容；边界条件是所有电磁数值方法（FDTD、有限元）的接口。往光学走，$n=\\sqrt{\\epsilon_r\\mu_r}$ 把介电常数变成折射率，这是透镜与光纤设计的起点。它还是静电放电防护与高压绝缘设计的依据。",
       "books": [
         {
@@ -122,8 +122,8 @@
       "name": "安培环路定理与磁介质",
       "alias": "Ampère's Law、Magnetic Media",
       "plain": "把一根通电直导线穿过纸板，撒上铁屑，铁屑排成一圈一圈的同心圆。安培环路定理说的就是这张图：沿任意闭合回路走一圈，磁场的环流只由穿过回路的电流决定。若回路里塞进一块铁，铁里的小磁畴被磁场排列整齐，磁场被放大几十上百倍，这就是磁介质。磁介质的「放大」有上限：铁磁材料在强场下会饱和，磁畴全部转向同一方向后再加场也没用；撤去外场后它还会保留一部分磁性，这就是剩磁与矫顽力。这也是永磁体与磁带能存信息的原因。",
-      "math": "安培环路定理 $\\oint_L\\mathbf B\\cdot d\\boldsymbol\\ell=\\mu_0I_{\\rm in}$，微分形式 $\\nabla\\times\\mathbf B=\\mu_0\\mathbf J$。介质中引入 $\\mathbf H=\\mathbf B/\\mu_0-\\mathbf M$，则 $\\oint\\mathbf H\\cdot d\\boldsymbol\\ell=I_f$，线性介质 $\\mathbf B=\\mu\\mathbf H$。边界条件 $B_{1n}=B_{2n}$、$H_{1t}-H_{2t}=K_f$。",
-      "formula": "$$\\oint_L\\mathbf B\\cdot d\\boldsymbol\\ell=\\mu_0I_{\\rm in},\\qquad \\mathbf H=\\frac{\\mathbf B}{\\mu_0}-\\mathbf M,\\qquad B_{1n}=B_{2n},\\quad H_{1t}-H_{2t}=K_f$$",
+      "math": "安培环路定理 $\\oint_L\\mathbf B\\cdot d\\boldsymbol\\ell=\\mu_0I_{\\rm in}$，微分形式 $\\nabla\\times\\mathbf B=\\mu_0\\mathbf J$。介质中引入 $\\mathbf H=\\mathbf B/\\mu_0-\\mathbf M$，则 $\\oint\\mathbf H\\cdot d\\boldsymbol\\ell=I_f$，线性介质 $\\mathbf B=\\mu\\mathbf H$。边界条件 $B_{1n}=B_{2n}$、$H_{2t}-H_{1t}=K_f$。",
+      "formula": "$$\\oint_L\\mathbf B\\cdot d\\boldsymbol\\ell=\\mu_0I_{\\rm in},\\qquad \\mathbf H=\\frac{\\mathbf B}{\\mu_0}-\\mathbf M,\\qquad B_{1n}=B_{2n},\\quad H_{2t}-H_{1t}=K_f$$",
       "how": "螺线管、环磁芯、磁屏蔽（坡莫合金）的设计都靠它；变压器的磁滞损耗与饱和曲线是磁介质非线性的账。往凝聚态走，磁畴、畴壁与自旋波从这里接入，铁磁材料的矫顽力直接决定永磁电机能做到多小。",
       "books": [
         {

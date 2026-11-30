@@ -97,8 +97,8 @@
       "name": "张量网络与量子模拟",
       "alias": "Tensor Networks、MPS、DMRG、量子模拟",
       "plain": "一个由五十个量子比特组成的态，系数有两的五十次方个，任何硬盘都装不下。可真实的物理态往往没那么“复杂”：局域相互作用让纠缠主要发生在邻近的格点之间。张量网络把巨大的系数张量拆成一串小张量，像把一整条项链拆成一颗颗珠子，用键维控制截断。矩阵乘积态是一维的代表，DMRG 沿着链一段段优化，能算出基态和低激发态。二维则用 PEPS，纠缠更大，算起来也更贵。",
-      "math": "矩阵乘积态把系数写成 $\\psi_{s_1\\dots s_N}=\\mathrm{Tr}(A^{s_1}\\cdots A^{s_N})$，每个 $A^{s_i}$ 是 $\\chi\\times\\chi$ 矩阵，$\\chi$ 是键维。截断误差由奇异值衰减控制；子系统的纠缠熵 $S_A=-\\mathrm{Tr}\\rho_A\\ln\\rho_A$ 满足 $S_A\\le\\ln\\chi$。一维有能隙系统的基态纠缠满足面积律，这正是 MPS 高效的原因。",
-      "formula": "$$|\\psi\\rangle=\\sum_{s_1\\dots s_N}\\mathrm{Tr}\\left(A^{s_1}\\cdots A^{s_N}\\right)|s_1\\cdots s_N\\rangle$$ $$S_A=-\\mathrm{Tr}\\left(\\rho_A\\ln\\rho_A\\right)\\le\\ln\\chi$$",
+      "math": "矩阵乘积态把系数写成开边界形式 $\\psi_{s_1\\dots s_N}=L^{s_1}A^{s_2}\\cdots A^{s_{N-1}}R^{s_N}$（周期边界则取 $\\mathrm{Tr}(A^{s_1}\\cdots A^{s_N})$），每个 $A^{s_i}$ 是 $\\chi\\times\\chi$ 矩阵，$\\chi$ 是键维。截断误差由奇异值衰减控制；子系统的纠缠熵 $S_A=-\\mathrm{Tr}\\rho_A\\ln\\rho_A$ 满足 $S_A\\le\\ln\\chi$。一维有能隙系统的基态纠缠满足面积律，这正是 MPS 高效的原因。",
+      "formula": "$$|\\psi\\rangle=\\sum_{s_1\\dots s_N}L^{s_1}A^{s_2}\\cdots A^{s_{N-1}}R^{s_N}\\,|s_1\\cdots s_N\\rangle$$ $$S_A=-\\mathrm{Tr}\\left(\\rho_A\\ln\\rho_A\\right)\\le\\ln\\chi$$",
       "how": "张量网络是凝聚态数值计算的主力，也用来模拟量子线路和验证量子优势；它和量子信息的纠缠熵、全息对偶都有交叉。键维和截断策略决定了精度与计算量的平衡。",
       "books": [
         {
