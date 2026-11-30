@@ -115,7 +115,7 @@
       "name": "超导与 BCS 理论",
       "alias": "Superconductivity、BCS Theory、库珀对",
       "plain": "想象两个人挤过人群，单独走总是被人撞来撞去，但只要他们手拉手、步调一致，就能像一股整体流过去，几乎不受碰撞影响。超导里的电子就是这样结对：一个电子移动时轻微扰动晶格，第二个电子跟着被吸引过来，两者形成库珀对。配对的电子对占据同一个量子态，凝聚成一个宏观波函数，只要能量不足以拆散对子，流动就没有电阻。低温下这种配对非常稳固，磁场够强或温度够高就会把它破坏。",
-      "math": "BCS 理论里，电子通过声子交换形成动量相反、自旋相反的库珀对，配对势 $\\Delta$ 打开能隙。临界温度 $k_BT_c\\approx1.13\\,\\hbar\\omega_D\\,e^{-1/(N(0)V)}$，$\\omega_D$ 是德拜频率，$N(0)$ 是费米面态密度，$V$ 是吸引耦合。零温能隙 $\\Delta(0)\\approx1.76\\,k_BT_c$。",
+      "math": "在标准弱耦合、各向同性 s 波 BCS 理论中，电子通过声子交换形成动量相反、自旋相反的库珀对，配对势 $\\Delta$ 打开能隙。临界温度 $k_BT_c\\approx1.13\\,\\hbar\\omega_D\\,e^{-1/(N(0)V)}$，其中 $N(0)$ 是费米能级处的单自旋态密度（若用包含两个自旋的总态密度，指数应写成 $2/[N_{\\rm total}(0)V]$），$V$ 是吸引耦合，$\\omega_D$ 是德拜频率；适用条件是 $N(0)V\\ll1$、声子介导、各向同性 s 波。零温能隙 $\\Delta(0)\\approx1.76\\,k_BT_c$；强耦合与非常规超导不能直接套用。",
       "formula": "$$k_BT_c\\approx1.13\\,\\hbar\\omega_D\\,e^{-1/(N(0)V)},\\qquad \\Delta(0)\\approx1.76\\,k_BT_c$$\n$$H_{\\mathrm{BCS}}=\\sum_{\\mathbf{k}\\sigma}\\xi_{\\mathbf{k}}c_{\\mathbf{k}\\sigma}^\\dagger c_{\\mathbf{k}\\sigma}-V\\sum_{\\mathbf{k}\\mathbf{k}'}c_{\\mathbf{k}\\uparrow}^\\dagger c_{-\\mathbf{k}\\downarrow}^\\dagger c_{-\\mathbf{k}'\\downarrow}c_{\\mathbf{k}'\\uparrow}$$",
       "how": "超导磁体、MRI、超导量子比特、约瑟夫森结都基于配对凝聚；高温超导的配对机制至今未定，与强关联分支紧密相关，BCS 的迈斯纳效应与希格斯机制互为镜像。",
       "books": [

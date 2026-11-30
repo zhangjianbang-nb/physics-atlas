@@ -219,8 +219,8 @@
       "name": "测量问题与退相干",
       "alias": "Measurement Problem、Decoherence",
       "plain": "薛定谔的猫被关在盒子里，放射性原子衰变与否决定猫的死活；按教科书，猫应处于「死加活」的叠加。可我们从没见过这样的猫。问题不在猫，而在测量这一步：量子系统与环境的无数自由度纠缠之后，相位信息泄漏到环境，叠加在局部看起来就成了经典概率。退相干解释了为什么宏观物体不显叠加，但没有解释为什么每次只出现一个结果——那仍是测量问题的核心。",
-      "math": "系统与环境的总态写成 $|\\Psi\\rangle=\\sum_i c_i|s_i\\rangle|E_i\\rangle$，环境态近似正交 $\\langle E_i|E_j\\rangle\\approx\\delta_{ij}$。对系统取偏迹，约化密度矩阵变为 $\\hat\\rho_S=\\sum_i|c_i|^2|s_i\\rangle\\langle s_i|$，非对角干涉项消失。退相干时标 $\\tau_D$ 随系统自由度与环境耦合迅速缩短，宏观物体可短到难以观测。坍缩是否真实发生，不同解释仍各执一词。",
-      "formula": "$$\\hat\\rho_S=\\mathrm{Tr}_E|\\Psi\\rangle\\langle\\Psi|=\\sum_i|c_i|^2|s_i\\rangle\\langle s_i|,\\qquad \\langle E_i|E_j\\rangle\\approx\\delta_{ij}$$",
+      "math": "系统与环境的总态写成 $|\\Psi\\rangle=\\sum_i c_i|s_i\\rangle|E_i\\rangle$。对系统取偏迹得 $\\hat\\rho_S=\\sum_{ij}c_ic_j^*\\langle E_j|E_i\\rangle|s_i\\rangle\\langle s_j|$；当环境态近似正交 $\\langle E_i|E_j\\rangle\\approx\\delta_{ij}$ 时，非对角项被强烈抑制（近似而非严格为零）。退相干时标 $\\tau_D$ 随系统自由度与环境耦合迅速缩短，宏观物体可短到难以观测。退相干不等于波函数坍缩，也不能单独解释单次测量为何得到确定结果。",
+      "formula": "$$\\hat\\rho_S=\\mathrm{Tr}_E|\\Psi\\rangle\\langle\\Psi|=\\sum_{ij}c_ic_j^*\\langle E_j|E_i\\rangle|s_i\\rangle\\langle s_j|\\;\\approx\\;\\sum_i|c_i|^2|s_i\\rangle\\langle s_i|\\quad(\\langle E_j|E_i\\rangle\\approx\\delta_{ij})$$",
       "how": "量子计算必须与退相干赛跑，相干时间与纠错阈值决定硬件路线（接口到 b14 的量子纠错）；在 b03 里，退相干与涨落耗散定理是同一枚硬币的两面。原子干涉仪与光机械振子正在逼近宏观叠加的边界，用来检验坍缩模型。",
       "books": [
         {

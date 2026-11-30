@@ -185,8 +185,8 @@
       "name": "暗能量与宇宙学常数",
       "alias": "Dark Energy、Cosmological Constant、w",
       "plain": "把球往上抛，它应该越走越慢；可观测到的宇宙却在加速膨胀。一九九八年，天文学家发现远处的 Ia 型超新星比预期暗，说明它们比预想更远，膨胀在最近几十亿年加速了。罪魁祸首被叫作暗能量：它像一种均匀铺满空间的排斥效应，压强为负。最简单的解释是爱因斯坦当年引入又撤掉的宇宙学常数，它的能量密度不随膨胀稀释，占比约七成。可它的理论值比观测大了约一百二十个数量级，这是物理学最大的尴尬之一。",
-      "math": "暗能量的状态方程 $w=p/(\\rho c^2)$，宇宙学常数对应 $w=-1$，能量密度 $\\rho_\\Lambda=\\Lambda c^2/(8\\pi G)$ 不随膨胀稀释。加速度方程 $\\ddot a/a=-\\frac{4\\pi G}{3}(\\rho+3p/c^2)+\\Lambda c^2/3$，当 $\\rho+3p/c^2<0$ 时膨胀加速。观测给出 $\\Omega_\\Lambda\\approx0.68$、$\\Omega_m\\approx0.32$，两者相加接近一。",
-      "formula": "$$w=\\frac{p}{\\rho c^2},\\qquad \\rho_\\Lambda=\\frac{\\Lambda c^2}{8\\pi G}$$ $$\\frac{\\ddot a}{a}=-\\frac{4\\pi G}{3}\\left(\\rho+\\frac{3p}{c^2}\\right)+\\frac{\\Lambda c^2}{3}$$",
+      "math": "暗能量的状态方程 $w=p/(\\rho c^2)$，其中 $\\rho$ 是质量密度；宇宙学常数对应 $w=-1$，等效质量密度 $\\rho_\\Lambda=\\Lambda c^2/(8\\pi G)$（若用能量密度则为 $\\varepsilon_\\Lambda=\\Lambda c^4/(8\\pi G)$）不随膨胀稀释。加速度方程 $\\ddot a/a=-\\frac{4\\pi G}{3}(\\rho+3p/c^2)+\\Lambda c^2/3$，这里 $\\rho,p$ 是物质与辐射的总质量密度和压强；若把 $\\Lambda$ 当作 $w=-1$ 的流体并入 $\\rho$，就不应再单独加 $\\Lambda$ 项，否则重复计算。观测在平直 $\\Lambda$CDM 下给出 $\\Omega_\\Lambda\\approx0.685$、$\\Omega_m\\approx0.315$，数值依赖模型与数据组合。",
+      "formula": "$$w=\\frac{p}{\\rho c^2},\\qquad \\rho_\\Lambda=\\frac{\\Lambda c^2}{8\\pi G},\\qquad \\varepsilon_\\Lambda=\\frac{\\Lambda c^4}{8\\pi G}$$ $$\\frac{\\ddot a}{a}=-\\frac{4\\pi G}{3}\\left(\\rho+\\frac{3p}{c^2}\\right)+\\frac{\\Lambda c^2}{3}$$",
       "how": "超新星、重子声学振荡和弱引力透镜联合测量 $w$；它与场论的真空能问题、修改引力理论正面碰撞。近年巡天暗示 $w$ 可能随时间轻微变化，但尚未定论，下一代望远镜就是为此设计的。",
       "books": [
         {
